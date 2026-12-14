@@ -1,0 +1,17 @@
+TWIN BRIDGE CITY / EDISON STUDY 01
+Drag roads.gpkg and areawater.gpkg into a new QGIS project. Keep the roads on top.
+Optional: drag parkway.geojson above both layers for a highlighted route.
+All geometry in this kit uses WGS 84 / UTM zone 17N (EPSG:32617), metres.
+parkway_local.csv is an ordered vertex list, NOT a drop-in Unreal spline.
+X north, Y east in cm from (383750,4761250), Z placeholder zero.
+Run python route.py only to regenerate that CSV (overwrites the included CSV).
+The named parkway line is one Census feature. Names may overlap and do not
+distinguish all decks, lanes, or actual road edges. Census water ends at
+the data boundary. Blank space beyond it does not establish a shoreline.
+Use only for layout. No routability, elevation or current access assumed.
+
+Source: U.S. Census Bureau, 2024 TIGER/Line, St. Clair County, Michigan.
+https://www2.census.gov/geo/tiger/TIGER2024/ROADS/tl_2024_26147_roads.zip
+https://www2.census.gov/geo/tiger/TIGER2024/AREAWATER/tl_2024_26147_areawater.zip
+GDAL reprojection from NAD83 and clip to E 383000–384500, N 4760500–4762000.
+53 road features, one water feature. No building footprints or aerial imagery.

@@ -1,0 +1,33 @@
+# Twin Bridge City Unleashed • Air Patrol 09
+
+Download the main ZIP, extract it fully, then open index.html in Chrome. Keep all game files together. The map compresses Port Huron into a playable route. The buildings are artistic approximations.
+
+## First five minutes
+
+- Choose Skyline. Push the left pad up or hold W. Steer left and right with A/D. Keep the starting altitude of 60 m and follow the arrow through seven turquoise gates for $400. Shift climbs and Space descends. E returns to Poplar. This mode starts airborne and has a 49 m safety floor.
+- Open Pause and choose Quick travel. Visit County Jail and River Medical, then head to Lighthouse Beach. E enters or leaves a stopped car. Drag the view, V changes camera. Use H for home when travel is unlocked.
+- Pick Night Shift to meet the street crowd. The gear panel, gold shop markers and wanted stars belong to the arcade simulation. Getting busted returns you to jail and losing all health sends you to medical. Both cost up to $50. The uniformed officers at landmarks play an idle clip. Pursuit uses the existing game AI.
+- Tap Clear to cycle rain and snow. Tap Sunset for twilight. Use Light graphics first on phones. Snow changes ground color and rain changes road gloss. There is no physical snow accumulation or full reflection system.
+- Try River Run or Coast Run for a driving challenge. Cash and gear saves are local to the app or browser. Keep a note of your balance before reinstalling.
+
+## Phone tests
+
+Open the repository Actions tab, select Unleashed mobile, then the latest successful run. Sign into GitHub to download each artifact. Extract the outer ZIP once.
+
+1. Android — transfer app-debug.apk to your test device, open it and follow the installer. Keep existing saves backed up. A later debug build can have a different signing key.
+2. iPhone — Unleashed-unsigned.ipa needs signing. On Windows connect your unlocked phone, trust your PC, select the device in Sideloadly, drag in the IPA, sign with your own Apple account locally and start. Follow the device prompts for developer trust and Developer Mode if required. Never send account details to chat. This is a personal test build.
+3. Rotate to landscape. Check simultaneous movement and climb, pause and resume, a complete course, and relaunch. Report device model, OS version, mode, weather and the last working action.
+
+## Development
+
+Node 22. Run npm ci, npm run build, node stage.cjs, then npx cap sync for the desired platform. Change VERSION to trigger both jobs. Keep signing credentials out of source control. The source is src.js and game.js is the bundled copy. The two data scripts contain game-ready models. Check redistribution rights before a commercial release.
+
+## Next art pass
+
+Prioritize a rigged civilian with idle, walk and run on one skeleton, then a storefront and a garage with a separate door. Send GLB with embedded textures, approximate real width, and the source/license. For FX3 references take a straight-on view, two corner views and a detail of the masonry in consistent overcast light. Exclude faces, plates and private interiors.
+
+**Logo prompt** — Create a transparent wide title reading TWIN BRIDGE CITY above UNLEASHED. Show two closely spaced parallel steel spans crossing the same river, one cantilever truss and one tied arch. Brushed nickel type, subtle orange rim, thin cyan edge. Keep the title crisp at 320 px.
+
+**Menu prompt** — Cinematic 21 by 9 Port Huron after rain, two parallel bridge spans, amber lamps on wet asphalt, Clepto in a black beanie with blond-tipped locs beside a deep burgundy coupe on the right third. Dark negative space left 45 percent. No letters, buttons, logos or UI.
+
+**Icon prompt** — Square full-bleed midnight blue enamel, one bold interlocked TBC monogram in polished steel, cyan bridge silhouette and a single amber reflection. Center all detail inside the middle 60 percent. No border, tiny text or premasked corners. Test at 48 px.

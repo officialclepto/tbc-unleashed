@@ -317,7 +317,7 @@ async function aviation(){
  window.airAssets=null
  for(let [x,z] of [[-162,472],[-170,472],[-60,306],[-40,458]]){
  let o=duplicate(cop.scene),m=new T.AnimationMixer(o);scene.add(o);o.position.set(x,0,z)
- o.scale.multiplyScalar(1.82/new T.Box3().setFromObject(o).getSize(new T.Vector3).y)
+ o.scale.setScalar(1.07)
  if(cop.animations.length)m.clipAction(cop.animations[0]).play()
  officers.push({m,o})}
  let body=ch.scene;heli.add(body);body.rotation.y=-pi/2;body.scale.setScalar(6.7)

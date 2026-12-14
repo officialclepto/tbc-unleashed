@@ -5,3 +5,6 @@ www/
 *.p12
 *.mobileprovision
 .env*
+
+/scenario.html
+/scenario-bundle.js

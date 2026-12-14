@@ -1,12 +1,12 @@
-# Twin Bridge City Unleashed • Air Patrol 09
+# Twin Bridge City Unleashed • Skyfall 10
 
 Download the main ZIP, extract it fully, then open index.html in Chrome. Keep all game files together. The map compresses Port Huron into a playable route. The buildings are artistic approximations.
 
 ## First five minutes
 
-- Choose Skyline. Push the left pad up or hold W. Steer left and right with A/D. Keep the starting altitude of 60 m and follow the arrow through seven turquoise gates for $400. Shift climbs and Space descends. E returns to Poplar. This mode starts airborne and has a 49 m safety floor.
+- Choose Skyline. Push the left pad up or hold W. Steer left and right with A/D. Keep the starting altitude of 60 m and follow the arrow through seven turquoise gates for $400. Shift climbs and Space descends. E bails out. H returns to Poplar. This mode starts airborne and has a 49 m safety floor.
 - Open Pause and choose Quick travel. Visit County Jail and River Medical, then head to Lighthouse Beach. E enters or leaves a stopped car. Drag the view, V changes camera. Use H for home when travel is unlocked.
-- Pick Night Shift to meet the street crowd. The gear panel, gold shop markers and wanted stars belong to the arcade simulation. Getting busted returns you to jail and losing all health sends you to medical. Both cost up to $50. The uniformed officers at landmarks play an idle clip. Pursuit uses the existing game AI.
+- Pick Night Shift to meet the street crowd. The gear panel, gold shop markers and wanted stars belong to the arcade simulation. Getting busted returns you to jail and losing all health sends you to medical. Both cost up to $50. The uniformed officers at landmarks play an idle clip. Patrol officers exit their cruisers for a foot pursuit.
 - Tap Clear to cycle rain and snow. Tap Sunset for twilight. Use Light graphics first on phones. Snow changes ground color and rain changes road gloss. There is no physical snow accumulation or full reflection system.
 - Try River Run or Coast Run for a driving challenge. Cash and gear saves are local to the app or browser. Keep a note of your balance before reinstalling.
 
@@ -31,3 +31,11 @@ Prioritize a rigged civilian with idle, walk and run on one skeleton, then a sto
 **Menu prompt** — Cinematic 21 by 9 Port Huron after rain, two parallel bridge spans, amber lamps on wet asphalt, Clepto in a black beanie with blond-tipped locs beside a deep burgundy coupe on the right third. Dark negative space left 45 percent. No letters, buttons, logos or UI.
 
 **Icon prompt** — Square full-bleed midnight blue enamel, one bold interlocked TBC monogram in polished steel, cyan bridge silhouette and a single amber reflection. Center all detail inside the middle 60 percent. No border, tiny text or premasked corners. Test at 48 px.
+
+## Skyfall 10 phone test
+
+1. Use landscape. Select Quick travel → Blue Water Airfield. Wait for Fly and tap it once. Lift is automatic. The pad is also accessible from West Loop via the road west of Edison.
+2. Push up to fly forward and left or right to steer. Climb and Descend adjust altitude after takeoff. Tap Bail out over land. Tap Open for early deployment or wait for automatic deployment. Push forward to glide. Landing returns the helicopter to the pad.
+3. Start Night Shift. Walk into a pedestrian to check separation. Watch for red rival markers. Check the arrest bar only advances during officer contact. A passing cruiser alone should never send you to jail.
+4. In a car look for the condition percentage next to MPH. Stop in the Poplar garage driveway to repair. Return home when travel is unlocked. At zero condition the car can still limp home.
+5. Try West Loop, then follow the western road south across Black River. Report any place the car snags with a screenshot of the radar.

@@ -1,15 +1,25 @@
-# Twin Bridge City Unleashed • Street Life 11
+# Twin Bridge City Unleashed • Lost Frequency 12
 
 ## Paste this into Claude
 
-Continue my existing Three.js game at https://github.com/officialclepto/tbc-unleashed on main. Read CLAUDE.md and PLAY.md first, inspect git status and git log, then review src.js and tests before editing. Preserve the iPhone build and offline launch. Work in one substantial tested batch. Prioritize smooth pursuit and pedestrian animations, robust vehicle contact and connected Port Huron neighborhoods. Keep free roam, Skyline, parachuting, garage repair, local saves and touch controls working. Run the checks below and tell me what was actually verified. Give me beginner-friendly test steps, a change list and any limitations. Ask before publishing outside this repository. Do not add paid services or commit keys.
+Continue Twin Bridge City Unleashed from main at https://github.com/officialclepto/tbc-unleashed. Read CLAUDE.md and PLAY.md, check git status and compare HEAD with gameplay commit 8ed3614. Keep the existing offline Three.js / Capacitor game. Start with a regression run, then make one substantial build 13. Follow the final radio message with a playable chapter two, add checkpoint resume and a district route map, improve crowd variety and profile mobile frame times. Preserve existing saves, missions, touch controls and flight. Rebuild game.js and test before bumping VERSION once. Push to this repo only, verify both Actions artifacts and report exact failures, device limitations and beginner test steps. Keep replies short.
+
+## Build 12 handoff
+
+Gameplay commit 8ed3614. [Mobile run](https://github.com/officialclepto/tbc-unleashed/actions/runs/49453061504). The first three jobs follow a recording of Clepto’s brother from River Cinema to The Loft. The cliffhanger is a live voice. Keep the original track and missing verse central to the next chapter.
+
+- jobs.js stores seven jobs. Empty interaction fields are vehicle gates. src.js handles chooseJob, mission, useGoal, pressSignal and advance. Append jobs and preserve existing indices. Separate story order from the hardcoded first three entries before adding chapters. Local storage harbor12 tracks chapter and completion bits. tbc08 holds the economy. No mid-job resume. Fast travel and resets can cancel a job.
+- harbor.js extends the southern shore with an industrial loop and seven sites. Check car clearance along every turn. The waypoint test only checks objective centers. It does not prove route connectivity.
+- locals.js binds three Meshy bodies from cast.js with independent mixers. Detail swaps at 19 or 33 world units. Keep original uploads outside the repo. Inspect transitions, foot sliding, distant stand-ins, start-up memory and audio after backgrounding on real phones.
+- First-person visuals are stylized camera-space props. Dialogue is text and sound effects are synthesized. No multiplayer or cloud saves. Test all seven jobs manually. Automated tests teleport to objectives. The touch smoke test covers the board, Dead air, gear, View, pause and travel.
+- Android uses mirror.gradle in the mobile workflow. Inspect dependency errors before changing Gradle. No store signing keys in this repository.
 
 ## Baseline
 
 - This is the single-player 3D project. Unreal is paused. The 2D Street Legends project is separate.
 - Previous Skyfall gameplay commit 15b1bdb7497907e9dede384c951d5fb8b7d24f35. Build record at https://github.com/officialclepto/tbc-unleashed/actions/runs/49421994441. Read the current head for later work.
-- Chris confirmed Air Patrol 09 worked well on iPhone. No physical-device results yet for Street Life 11. Android testing is outstanding. Keep graphics on Light by default for phones.
-- Source of truth is src.js plus index.html. Never hand-edit the generated game.js. model.js and flight.js embed seven GLBs. Avoid opening the full encoded files in chat. home.webp and logo.webp supply the menu. Native app ID is com.officialclepto.tbcunleashed.
+- Chris confirmed Air Patrol 09 worked well on iPhone. No physical-device results yet for Lost Frequency 12. Android testing is outstanding. Keep graphics on Light by default for phones.
+- Source of truth is src.js plus index.html. Never hand-edit the generated game.js. model.js, flight.js and cast.js embed ten GLBs. Avoid opening the full encoded files in chat. home.webp and logo.webp supply the menu. Native app ID is com.officialclepto.tbcunleashed.
 - The project is public. Leave real house numbers, private references, credentials and signing material out. Confirm model and artwork rights before a store release.
 
 ## Reproduce the build
@@ -22,7 +32,7 @@ Use Node 22. Run each command from the repository root.
     node stage.cjs
     node tests/check.cjs
 
-Open scenario.html in a fresh browser tab with WebGL2. Look for 16 PASS lines. The scenarios run on an isolated page and change runtime state. Do not use that page for playing. Open index.html for regular gameplay. Test touch in landscape and keyboard plus mouse separately. For Wi-Fi testing on Windows use Phone-Test.cmd on a trusted local network with Python 3. Close it afterward.
+Open scenario.html in a fresh browser tab with WebGL2. Look for 22 PASS lines. The scenarios run on an isolated page and change runtime state. Do not use that page for playing. Open index.html for regular gameplay. Test touch in landscape and keyboard plus mouse separately. For Wi-Fi testing on Windows use Phone-Test.cmd on a trusted local network with Python 3. Close it afterward.
 
 Commit src.js, regenerated game.js, UI and relevant changes. Bump VERSION once per complete mobile batch. Check .github/workflows/mobile.yml before pushing. The independent iOS fallback workflow can also be started manually. Download artifacts for the intended commit. Android is a debug APK and the IPA requires local signing. Avoid uninstalling an older build without preserving saves. Debug keys may differ across runners.
 

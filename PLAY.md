@@ -1,8 +1,16 @@
-# Twin Bridge City Unleashed • Street Life 11
+# Twin Bridge City Unleashed • Lost Frequency 12
 
 Download the main ZIP, extract it fully, then open index.html in Chrome. Keep all game files together. The map compresses Port Huron into a playable route. The buildings are artistic approximations.
 
-## First five minutes
+## Play the new story first
+
+1. Turn your phone sideways. Use Light graphics. Wait for Story & jobs to light up. Pick Dead air and tap Start job.
+2. Walk toward the marker at River Cinema. Within five meters tap Talk or press X. Return to the coupe. Tap Enter or press E. Follow the arrow through the road checkpoints. Stop and exit for the pickup.
+3. Reopen Story & jobs for The missing verse. Watch the digits, then tap them in order after they disappear. A wrong tap shows the pattern again. Own the night finishes the chapter at The Loft.
+4. Try Last ferry for a timed delivery, South circuit for a speed run, Ghost signal for a two-lock heist or Signal drop for flight and a parachute landing. Finish the current job before switching modes or traveling. Completed chapters save locally. In-progress jobs restart.
+5. On foot in Night Shift try Gear (B), select Neon pulse, then View (V). Check the draw animation and reticle. Fire (F) tests the arcade effect. Q swaps owned gear. Test audio with sound on.
+
+## Other modes
 
 - Choose Skyline. Push the left pad up or hold W. Steer left and right with A/D. Keep the starting altitude of 60 m and follow the arrow through seven turquoise gates for $400. Shift climbs and Space descends. E bails out. H returns to Poplar. This mode starts airborne and has a 49 m safety floor.
 - Open Pause and choose Quick travel. Visit County Jail and River Medical, then head to Lighthouse Beach. E enters or leaves a stopped car. Drag the view, V changes camera. Use H for home when travel is unlocked.

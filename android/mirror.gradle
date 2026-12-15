@@ -1,0 +1,9 @@
+beforeProject { p ->
+    [p.buildscript.repositories, p.repositories].each { repos ->
+        repos.whenObjectAdded { repo ->
+            if (repo instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository && repo.url?.host == 'repo.maven.apache.org') {
+                repo.setUrl('https://maven-central.storage-download.googleapis.com/maven2/')
+            }
+        }
+    }
+}

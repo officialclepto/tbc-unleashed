@@ -1,7 +1,7 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import socket, shutil
-files={'index.html':'text/html','home.webp':'image/webp','logo.webp':'image/webp','game.js':'text/javascript','flight.js':'text/javascript','model.js':'text/javascript'}
+files={'index.html':'text/html','home.webp':'image/webp','logo.webp':'image/webp','game.js':'text/javascript','flight.js':'text/javascript','cast.js':'text/javascript','model.js':'text/javascript'}
 class Game(BaseHTTPRequestHandler):
     def do_GET(self):
         name=self.path.split('?')[0][1:] or 'index.html'

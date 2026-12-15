@@ -1,3 +1,6 @@
+import {jobs} from './jobs.js'
+import {buildHarbor,avenues} from './harbor.js'
+import {loadLocals,localPose} from './locals.js'
 import {person,pose} from './people.js'
 import {clone as duplicate} from 'three/addons/utils/SkeletonUtils.js'
 import * as T from 'three'
@@ -278,7 +281,7 @@ box(231,-.24,65,119,.68,1000,grass)
 function bankEdge(z){
  if(z< -400)return -119
  if(z<=145)return -182-105*sin(pi*(z+400)/545)
- return z<=530?-219-14*sin((z-145)*pi/385):-119
+ return z<=530?-219-14*sin((z-145)*pi/385):z<780?-216:-164
 }
 for(let [lo,hi] of [[-400,360],[408,530]]){
  let outline=new T.Shape();outline.moveTo(-119,-lo)
@@ -373,12 +376,12 @@ async function aviation(){
  officers.push({m,o})}
  let body=ch.scene;heli.add(body);body.rotation.y=-pi/2;body.scale.setScalar(6.7)
  body.traverse(o=>{if(/Rotor/i.test(o.name)){rotors.push(o)}})
- park();$('#flight').disabled=false
+ park()
 }
 function airTick(dt,a,f,fast,brake){
  if(lift){heli.position.y=min(52,heli.position.y+dt*11);lift=heli.position.y<52;f=a=0}
  angle+=a*dt*1.55
- let p=heli.position;p.x=clamp(p.x+sin(angle)*f*39*dt,-277,151);p.z=clamp(p.z-cos(angle)*f*39*dt,-526,540);p.y=clamp(p.y+(Number(!!fast)-Number(!!brake))*17*dt,lift?2:49,100)
+ let p=heli.position;p.x=clamp(p.x+sin(angle)*f*39*dt,-277,151);p.z=clamp(p.z-cos(angle)*f*39*dt,-526,812);p.y=clamp(p.y+(Number(!!fast)-Number(!!brake))*17*dt,lift?2:49,100)
  heli.rotation.set(-f*.1,-angle,-a*.24,'YXZ');for(let o of rotors)o.rotateY(25*dt)
  player.visible=false;car.visible=true;heli.visible=true;lantern.rotation.y=time
  cam.position.set(p.x-18*sin(angle),p.y+5,p.z+18*cos(angle));cam.lookAt(p.x+14*sin(angle),p.y-1,p.z-14*cos(angle));sky.position.copy(cam.position)
@@ -391,7 +394,7 @@ function airTick(dt,a,f,fast,brake){
  $('#score').textContent='$'+bank
  $('#tip').textContent=lift?'Taking off':leg<0?'Free flight  /  E to parachute':dest?'Gate '+Math.round(p.distanceTo(dest))+' m  ·  Target altitude 60 m':'+$400  •  E to parachute'
  $('#arrow').hidden=!dest;if(dest)$('#arrow').style.transform='rotate('+delta(Math.atan2(dest.x-p.x,p.z-dest.z)-angle)+'rad)'
- map(p);r.render(scene,cam)
+ map(p);compass(p);r.render(scene,cam)
 }
 
 // West loop, airport and a second Black River crossing
@@ -447,7 +450,7 @@ function leap(){
 function drop(dt,a,f){
  let p=player.position;fallTime+=dt
  if(p.y<30||fallTime>4)canopy=true
- deploy=min(1,deploy+(canopy?3*dt:0));angle+=a*dt*1.95
+ if(canopy&&!deploy)cue("open");deploy=min(1,deploy+(canopy?3*dt:0));angle+=a*dt*1.95
  let speed=(4+deploy*6)*f
  p.x+=sin(angle)*dt*speed;p.z-=cos(angle)*dt*speed;p.y=max(0,p.y-dt*(min(24,5+fallTime*10)*(1-deploy)+5*deploy))
  animateHero('Jump_with_Arms_Open',dt);player.rotation.set((1-deploy)*.84,pi-angle,-a*.25,'YXZ')
@@ -456,7 +459,7 @@ function drop(dt,a,f){
  cam.position.set(p.x-sin(angle)*11,p.y+6,p.z+cos(angle)*11);cam.lookAt(p.x,p.y+1,p.z);sky.position.copy(cam.position)
  $('#arrow').hidden=true;$('#enter').textContent=canopy?'Glide':'Open';$('#jump').textContent=canopy?'Glide':'Open';$('#boost').hidden=true
  $('#info').innerHTML='<b>'+(canopy?'PARACHUTE':'FREE FALL')+'</b><br>'+Math.round(p.y)+' m';$('#tip').textContent=canopy?'Steer to clear ground':'E / Open chute · Auto at 30 m'
- map(p)
+ map(p);compass(p)
  if(!p.y){
  let found=false
  for(let radius=0;radius<350&&!found;radius+=2)for(let j=0;j<48;j++){
@@ -467,6 +470,7 @@ function drop(dt,a,f){
  r.render(scene,cam)
 }
 
+buildHarbor(T,{scene,box,mesh,strip,label,cyl,roadMat,masonry,walls,tree,lamp,grass,cream,steel,gold,mint,black,glass})
 for(let {g,m,a} of batches.values()){let inst=new T.InstancedMesh(g,m,a.length);a.forEach((v,i)=>inst.setMatrixAt(i,v));inst.castShadow=inst.receiveShadow=true;scene.add(inst)}
 batches.clear()
 let car=group(),tires=[],fleet=[],choice=0,clips={},motion
@@ -520,7 +524,93 @@ contact(car,3.55,7.45);let shade=contact(player,1.15,1.25)
 const route=[[3,-33],[0,-100],[-49,-102],[-51,-40],[-51,21],[-50,99],[0,100],[2.9,42]]
 let ring=mesh(new T.TorusGeometry(4,.135,8,56),gold);ring.castShadow=false
 function checkpoint(){ring.visible=mode;let [x,z]=route[gate];ring.position.set(x,.16,z);ring.rotation.x=pi/2}
-function reset(){park();hoops.forEach(m=>m.visible=false);$("#look").hidden=false;tour=-1;player.position.set(1,0,46.2);player.rotation.y=Math.PI-.26;car.position.set(2.9,0,43);drive=first=false;angle=.26;heading=v=vy=gate=elapsed=0;pitch=.17;finished='';if(!mode){player.position.set(-79,0,86);car.position.set(-82,0,84);heading=pi;angle=.035;player.rotation.y=pi-.035;pitch=-.043}car.rotation.y=-heading;checkpoint()}
+function reset(){clearJob();park();hoops.forEach(m=>m.visible=false);$("#look").hidden=false;tour=-1;player.position.set(1,0,46.2);player.rotation.y=Math.PI-.26;car.position.set(2.9,0,43);drive=first=false;angle=.26;heading=v=vy=gate=elapsed=0;pitch=.17;finished='';if(!mode){player.position.set(-79,0,86);car.position.set(-82,0,84);heading=pi;angle=.035;player.rotation.y=pi-.035;pitch=-.043}car.rotation.y=-heading;checkpoint()}
+const beacon=group(),halo=mesh(new T.TorusGeometry(3,.095,7,48),mint,beacon)
+halo.rotation.x=pi/2;halo.position.y=.16
+let gem=mesh(new T.OctahedronGeometry(.52),mint,beacon);gem.position.y=3
+let shaft=mesh(new T.CylinderGeometry(.9,2.85,8,24,1,true),new T.MeshBasicMaterial({color:0x57f9ef,transparent:true,opacity:.12,depthWrite:false,side:T.DoubleSide}),beacon);shaft.position.y=4
+beacon.visible=false
+let job=null,step=0,chapter=0,completed=0,remaining=0,code=[],beat=0,reveal=0,jobId=-1
+try{let d=JSON.parse(localStorage.harbor12);chapter=clamp(d.chapter|0,0,3);completed=d.done|0}catch{}
+const goal=()=>job?.steps[step]
+const jobPanel=$('#dispatch'),signal=$('#signal')
+function clearJob(){
+ job=null;jobId=-1;step=0;beacon.visible=false;$('#task').hidden=$('#use').hidden=signal.hidden=true;code=[]
+}
+function openBoard(){
+ if(alertLevel)return
+ jobPanel.hidden=false;$('#jobs').replaceChildren()
+ jobs.forEach((j,i)=>{
+ let b=document.createElement('button');b.disabled=i<3&&i>chapter
+ b.textContent=(b.disabled?'LOCKED   ':completed&(1<<i)?'✓   ':'')+j.title
+ let cost=document.createElement('span');cost.textContent='$'+j.pay;b.append(cost)
+ b.onclick=()=>{chooseJob(i)};$('#jobs').append(b)
+ })
+ $('#chapter').textContent='CHAPTER ONE    /    '+chapter+' OF 3'
+}
+function chooseJob(i){
+ if(alertLevel||i<3&&i>chapter)return
+ let j=jobs[i];travel(j.start);job=j;jobId=i;step=0;remaining=j.limit||0
+ if(i===0){drive=false;player.position.set(-57,0,286);car.position.set(-54,0,288);angle=0;pitch=.1}
+ jobPanel.hidden=true
+ showLine(j.voice,j.intro,'Start job')
+}
+function showLine(who,line,btn){
+ clear();active=false;$('#hud').hidden=true;$('#dialogue').hidden=false
+ $('#speaker').textContent=who;$('#line').textContent=line;$('#continue').textContent=btn
+ if(volume)volume.gain.value=0
+}
+$('#continue').onclick=()=>{clear();$('#dialogue').hidden=true;$('#hud').hidden=false;active=true;cue('check')}
+$('#board').onclick=openBoard;$('#dismiss').onclick=()=>jobPanel.hidden=true
+function advance(){
+ if(!job)return
+ cue('check');step++
+ if(!goal()){
+ let j=job;bank+=j.pay;saveGame();if(jobId<3)chapter=max(chapter,jobId+1)
+ completed|=1<<jobId;try{localStorage.harbor12=JSON.stringify({chapter,done:completed})}catch{}
+ clearJob();showLine('JOB COMPLETE    /    +$'+j.pay,j.end,'Back to the city')
+ }}
+function openSignal(){
+ code=Array.from({length:goal()[3]==='Heist'?5:4},()=>1+Math.floor(Math.random()*3))
+ beat=0;reveal=time+2.8;signal.hidden=false;clear()
+}
+function pressSignal(n){
+ if(!code.length||time<reveal)return
+ if(code[beat]!==n){beat=0;reveal=time+2;cue('bump');return}
+ cue('check');if(++beat===code.length){
+ signal.hidden=true;code=[];if(goal()[3]==='Heist')raise(2);advance()
+ }}
+function useGoal(){
+ if(!job||drive||flying||falling||code.length)return
+ let [x,z,,op]=goal()
+ if(hypot(player.position.x-x,player.position.z-z)>5)return
+ if(op==='Sync'||op==='Heist')openSignal()
+ else if(op&&!['Air','Fly','Drop','Clear'].includes(op))advance()
+}
+$('#use').onclick=useGoal
+for(let b of signal.querySelectorAll('button'))b.onclick=()=>pressSignal(Number(b.textContent))
+function mission(dt,p){
+ if(!job)return
+ if(job.limit&&(remaining-=dt)<=0){clearJob();showLine('TIME UP','The window closed. Pick the job again from Story & jobs.','Return');return}
+ let [x,z,title,op]=goal(),d=hypot(p.x-x,p.z-z)
+ beacon.visible=true;beacon.position.set(x,op==='Air'?52:0,z);gem.rotation.y=time*2;gem.position.y=2.9+sin(time*3)*.22
+ $('#task').hidden=false;$('#task').textContent=(step+1)+'/'+job.steps.length+'   '+title+' · '+Math.round(d)+'m'+(job.limit?' / '+Math.ceil(remaining)+'s':'')
+ $('#use').hidden=true
+ if(code.length){$('#pattern').textContent=time<reveal?code.join('   •   '):'REPEAT   '+beat+' / '+code.length;return}
+ if(op==='Air'){if(flying&&d<44)advance();return}
+ if(op==='Fly'){if(flying)advance();return}
+ if(flying||falling)return
+ if(!op&&d<10&&drive){advance();return}
+ if(op==='Drop'&&!drive&&d<12){advance();return}
+ if(op==='Clear'&&d<15&&!alertLevel){advance();return}
+ if(op&&op!=='Drop'&&op!=='Clear'&&d<5&&!drive){$('#use').hidden=false;$('#use').textContent='X · '+op}
+ if(d<9&&drive&&op&&op!=='Clear')$('#task').textContent+=' · Exit car'
+}
+function compass(p){
+ if(!job)return
+ let [x,z]=goal();$('#arrow').hidden=false;$('#arrow').style.transform='rotate('+delta(Math.atan2(x-p.x,p.z-z)-angle)+'rad)'
+}
+
 reset()
 const buttons=['#start','#race']
 async function init(){
@@ -539,7 +629,7 @@ async function init(){
  }
  $('#start').textContent='Opening Poplar  ·  '+(i+1)+' / 5'
  }
- aviation().catch(console.error);makePolice();populateCars();equip(choice);$("#street").disabled=false;$('#tour').disabled=$('#toggle').disabled=false;buttons.forEach(q=>$(q).disabled=false);$('#start').innerHTML='Free roam <span>Poplar</span>'
+ await Promise.all([aviation(),loadLocals(crowd)]);$('#board').disabled=$('#flight').disabled=false;makePolice();populateCars();equip(choice);$("#street").disabled=false;$('#tour').disabled=$('#toggle').disabled=false;buttons.forEach(q=>$(q).disabled=false);$('#start').innerHTML='Free roam <span>Poplar</span>'
 }
 init().catch(e=>{$('#help').textContent='Load failed. Extract every file before opening.';console.error(e)})
 const atHome=()=>hypot(player.position.x+72,player.position.z-78)<3.4
@@ -548,10 +638,12 @@ $('#swap').onclick=()=>action('KeyG')
 $('#home').onclick=()=>action('KeyH')
 
 const crowd=[],traffic=[]
-for(let i=0;i<42;i++){
+for(let i=0;i<51;i++){
  let o=person(i),z=i<6?183:i<16?300:i<26?480:i<30?79:i<34?241:i<36?479:i<39?-429:-125
  scene.add(o);contact(o,1,1.12)
+ if(i>=42)z=[582,632,690,772][i%4]
  o.position.set(i<6?9:i<26?-50+(i%2?8.7:-8.7):i<30?-95+(i%2?1:-1):i<36?-150-(i%2?9:0):i<39?-42:-181,0,z)
+ if(i>=42)o.position.x=[-98,-121,-44,-116][i%4]+(i%3-1)*6
  crowd.push({o,z,i,hp:100,ready:0,civilian:true,phase:i*1.76,curb:o.position.x,pauseAt:time+3+(i*7)%22,wait:0,offset:0})
 }
 function populateCars(){
@@ -572,7 +664,7 @@ function populateCars(){
  }}
 let tour=-1,night=false,sound,osc,volume
 const stops=[...line.slice().reverse().filter((_,i)=>i%6===0),[0,-106],[0,-42],[0,21],[0,101],[0,173],[0,251],[-50,252],[-50,304],[-50,381],[-50,460],[-50,524]]
-const places=[['Lighthouse Beach',-7.55,-394,0],['Edison Parkway',0,27,0],['Pine Grove Park',0,144,pi],['Huron Avenue',-50,259,pi],['Military Street Bridge',-50,338,pi],['South bank',-50,509,0],['River Medical',-166,252,0],['County Jail',-166,490,0],['Blue Water Airfield',-192,-109,0],['West Loop',-259,-163,0]]
+const places=[['Lighthouse Beach',-7.55,-394,0],['Edison Parkway',0,27,0],['Pine Grove Park',0,144,pi],['Huron Avenue',-50,259,pi],['Military Street Bridge',-50,338,pi],['South bank',-50,509,0],['River Medical',-166,252,0],['County Jail',-166,490,0],['Blue Water Airfield',-192,-109,0],['West Loop',-259,-163,0],['South Works',-50,575,pi],['Quay FM',-53,697,0]]
 function travel(i,run=false){if(alertLevel)return;$('#spots').hidden=true;
  mode=false;reset();clear();paused=false;active=true;$('main').hidden=true;$('#hud').hidden=false
  let [,x,z,h]=places[i];drive=true;car.position.set(x,0,z);heading=angle=h;car.rotation.y=-h;pitch=i===0?-.063:.105
@@ -592,9 +684,43 @@ $('#night').onclick=()=>{
  sky.material.uniforms.dusk.value=night?.13:1;scene.children.find(o=>o.isHemisphereLight).intensity=night?.52:1.65
  $('#night').textContent=night?'Twilight':'Sunset'
 }
-$('#audio').onclick=()=>{
- if(!sound){sound=new AudioContext();osc=sound.createOscillator();volume=sound.createGain();volume.gain.value=0;osc.type='triangle';osc.connect(volume).connect(sound.destination);osc.start()}
- if($('#audio').textContent==='Mute'){sound.suspend();$('#audio').textContent='Engine sound'}else{sound.resume();$('#audio').textContent='Mute'}
+let muted=false,nextStep=0,nextMotor=0,nextAlert=0,noiseBed
+function audioOn(){
+ if(muted)return
+ try{
+ if(!sound){
+ sound=new AudioContext();osc=sound.createOscillator();volume=sound.createGain();volume.gain.value=0;osc.type='triangle';osc.connect(volume).connect(sound.destination);osc.start()
+ noiseBed=sound.createBuffer(1,sound.sampleRate,sound.sampleRate)
+ let data=noiseBed.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+ }
+ if(sound.state==='suspended')sound.resume()
+ }catch{}
+}
+window.addEventListener('pointerdown',audioOn,{once:true});window.addEventListener('keydown',audioOn,{once:true})
+$('#audio').onclick=()=>{muted=!muted;if(muted)sound?.suspend();else audioOn();$('#audio').textContent=muted?'Sound off':'Sound on'}
+function noteFX(f,end,length,vol,type='sine',delay=0){
+ if(!sound||muted||sound.state!=='running')return
+ let src=type==='dust'?sound.createBufferSource():sound.createOscillator(),g=sound.createGain(),t=sound.currentTime+delay
+ if(type==='dust'){src.buffer=noiseBed;let filter=sound.createBiquadFilter();filter.frequency.value=f;src.connect(filter);filter.connect(g)}
+ else{src.type=type;src.frequency.setValueAtTime(f,t);src.frequency.exponentialRampToValueAtTime(end,t+length);src.connect(g)}
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+length)
+ g.connect(sound.destination);src.start(t);src.stop(t+length+.01)
+}
+function cue(id){
+ if(id==='check'){[392,494,587].forEach((n,i)=>noteFX(n,n,.31,.063,'sine',i*.08));return}
+ if(id==='pulse'){noteFX(gear===1?750:340,52,.23,.13,'triangle');noteFX(4400,100,.14,.12,'dust');noteFX(103,41,.28,.15);return}
+ if(id==='draw'){noteFX(1400,2800,.13,.045,'dust');noteFX(330,590,.16,.05,'triangle',.085);return}
+ if(id==='open'){noteFX(1800,80,.85,.23,'dust');noteFX(130,37,.54,.12);return}
+ noteFX(125,32,.21,.21);noteFX(930,120,.28,.2,'dust')
+}
+function ambience(walk,fast){
+ if(!sound||muted)return
+ if(flying||falling)volume.gain.value=0
+ if(time>nextMotor){nextMotor=time+(flying?.109:.39)
+ if(flying)noteFX(75,33,.109,.118,'triangle')
+ if(weather||falling||flying)noteFX(falling?1700:weather===1?3600:550,100,.65,falling?.085:.025,'dust')}
+ if(!flying&&!falling&&!drive&&walk&&player.position.y<.17&&time>nextStep){nextStep=time+(fast?.24:.36);noteFX(720,160,.135,.082,'dust');noteFX(88,43,.095,.054)}
+ if(alertLevel&&time>nextAlert){nextAlert=time+1.28;noteFX(490,830,.64,.032);noteFX(830,490,.64,.032,'sine',.64)}
 }
 function updateTown(p,dt){
  if(sound){osc.frequency.value=53+abs(v)*4;volume.gain.value=drive?.062:0}
@@ -619,7 +745,8 @@ function updateTown(p,dt){
  }
  if(idle)o.rotation.y+=delta(i%2?-pi/2:pi/2,o.rotation.y)*min(1,dt*12)
  let dist=p.distanceTo(o.position);o.visible=dist<(high?78:50);o.children[0].castShadow=high&&dist<28
- if(o.visible)pose(o,time,(i>=30?o.position.x:o.position.z)*4+(cos(t)<0?pi:0),idle?0:min(1,abs(cos(t))*length*.12))
+ if(o.visible)localPose(npc,dist,dt,idle,danger,high,abs(cos(t))*length*(danger?.128:.052))
+ if(o.visible&&o.children[0].visible)pose(o,time,(i>=30?o.position.x:o.position.z)*4+(cos(t)<0?pi:0),idle?0:min(1,abs(cos(t))*length*.12))
  }
  for(let t of traffic){
  let {o,s,i,route,span,parked,axles}=t
@@ -665,7 +792,7 @@ for(let [x,z] of [[-57,282],[-52,266],[-43,312],[-57,451],[-44,494],[-3,172],[-7
 }
 const patrol=[],glow=new T.MeshBasicMaterial({color:0x66ffff}),red=new T.MeshBasicMaterial({color:0xff2043}),blue=new T.MeshBasicMaterial({color:0x379aff})
 function makePolice(){
- for(let [x,z] of [[-48,320],[-52,467],[-101,226],[-101,59],[-101,-147],[-101,-400],[-191,489]]){
+ for(let [x,z] of [[-48,320],[-52,467],[-101,226],[-101,59],[-101,-147],[-101,-400],[-191,489],[-177,690],[-50,609]]){
  let o=group(),shell=fleet[1].clone();shell.visible=true;o.add(shell);o.position.set(x,0,z)
  let a=box(-.42,2.14,0,.83,.2,.27,red,o),b=box(.42,2.14,0,.83,.2,.27,blue,o)
  let foot=person(50+patrol.length,'unit');contact(foot,1,1.12);scene.add(foot);foot.visible=false
@@ -728,7 +855,7 @@ let integrity=100,crashAt=0
 const smoke=Array.from({length:7},()=>mesh(new T.IcosahedronGeometry(1,0),new T.MeshBasicMaterial({color:0x394254,transparent:true,opacity:.42,depthWrite:false}),car))
 function dent(force){
  if(time<crashAt||force<3)return
- crashAt=time+.65;integrity=max(0,integrity-Math.round(force*1.65));tell('Impact  /  '+integrity+'% condition',1)
+ cue("bump");crashAt=time+.65;integrity=max(0,integrity-Math.round(force*1.65));tell('Impact  /  '+integrity+'% condition',1)
 }
 function contacts(p){
  for(let r of [...crowd,...rivals,...officers,...patrol.filter(c=>c.foot.visible).map(c=>({o:c.foot}))]){
@@ -799,11 +926,59 @@ for(let s of [-1,1]){
 box(0,0,0,.14,.17,.55,black,pulse,0,round)
 box(0,-.1,-.12,.12,.28,.14,steel,pulse,0,round)
 for(let i=0;i<3;i++)box(0,.09,.05+i*.055,.12,.016,.027,glow,pulse)
+// Cosmetic camera-space props, drawn separately to keep them clear of world geometry.
+const hands=new T.Scene(),eyes=new T.PerspectiveCamera(57,1,.02,4),arms=group(hands)
+hands.add(new T.HemisphereLight(0xf8faff,0x998f80,2.2))
+const rim=new T.DirectionalLight(0xffdfbb,3.4);rim.position.set(-1,2,-1);hands.add(rim)
+const alloy=new T.MeshStandardMaterial({color:0x495564,metalness:.43,roughness:.35}),carbon=mat(0x171e28)
+const prop=(x,y,z,w,h,d,c,p)=>box(x,y,z,w,h,d,c,p,0,round)
+let lastGear=-1,draw=0,confirmAt=0,flash=new T.PointLight(0x66eeff,0,2)
+hands.add(flash);flash.position.set(.11,-.13,-.76)
+const props=[null]
+for(let i=1;i<=2;i++){
+ let obj=group(arms),long=i===2,color=long?0xff9e34:0x49e6ff,light=new T.MeshBasicMaterial({color})
+ props.push(obj)
+ prop(0,0,0,.119,.13,long?.52:.33,carbon,obj)
+ prop(0,.038,-.012,.124,.069,long?.49:.32,alloy,obj)
+ prop(0,-.074,.032,.09,.18,.112,carbon,obj)
+ for(let side of [-1,1]){
+ prop(.062*side,.008,-.016,.009,.019,long?.31:.21,light,obj)
+ for(let j=0;j<6;j++)prop(.064*side,.043,.054-j*.014,.009,.044,.007,carbon,obj)
+ prop(.045*side,.077,.117,.019,.026,.054,carbon,obj)}
+ prop(0,.039,long?.246:.166,.071,.022,.009,light,obj)
+ for(let j=0;j<4;j++)prop(0,.074,-.066-j*.019,.096,.009,.009,carbon,obj)
+ if(long){
+ prop(.077,-.026,-.09,.043,.08,.24,alloy,obj)
+ for(let j=0;j<3;j++)prop(.078,-.01,-.07-j*.038,.046,.061,.012,light,obj)
+ let circ=mesh(new T.TorusGeometry(.057,.013,9,34),carbon,obj);circ.position.set(0,.128,.027)
+ }
+ for(let s of long?[-1,1]:[1]){
+ let hand=group(obj);hand.position.set(s===1?.017:-.014,-.111,s===1?.066:-.17)
+ let glove=mesh(new T.SphereGeometry(1,15,11),carbon,hand);glove.scale.set(.067,.069,.095)
+ for(let j=0;j<4;j++)prop(-.027*s,.032-.021*j,-.048,.073,.021,.047,alloy,hand)
+ let arm=group(hand);arm.rotation.y=s*.39;arm.rotation.x=.44
+ prop(0,0,.194,.124,.122,.315,0x20232c,arm);prop(0,0,.09,.134,.132,.052,black,arm)
+ }
+}
+function overlay(dt,walk){
+ if(lastGear!==gear){lastGear=gear;draw=0;if(gear)cue('draw')}
+ draw=min(1,draw+dt*3.8)
+ if(!first||drive||!gear||mode||tour>=0)return
+ let kick=max(0,1-(time-flashAt+.24)*6.4),bob=walk?.012:.002
+ props[1].visible=gear===1;props[2].visible=gear===2
+ arms.position.set(.183+sin(time*7)*bob,-.17-(1-draw)**2*.52+cos(time*14)*bob+.026*kick,-.52+.07*kick)
+ arms.rotation.set(.16*kick-(1-draw)*.68,.212,-.046-(1-draw)*.48)
+ flash.color.copy(glow.color);flash.intensity=kick*1.2
+ eyes.aspect=cam.aspect;eyes.updateProjectionMatrix()
+ r.autoClear=false;r.clearDepth();r.render(hands,eyes);r.autoClear=true
+}
+
 function targetNPC(){
  let best=null,rank=1e6,p=player.position
  for(let r of [...rivals,...crowd]){
  if(!r.o.visible||r.ready>time)continue
  let u=r.o.position,d=gap(p,u),a=abs(delta(Math.atan2(u.x-p.x,p.z-u.z)-angle))
+ if(first&&gear&&(a>Math.atan2(.5,d)||abs(1.64-p.y-Math.tan(pitch)*d-.98)>.95))continue
  if(d>(gear?27:2.6)||a>(gear?.43:1.6)||obstruct(p,u))continue
  if(d*.02+a<rank){best=r;rank=d*.02+a}
  }
@@ -812,11 +987,13 @@ function targetNPC(){
 function attack(){
  if(!active||drive||mode||tour>=0||time<hitAt||time<freeze)return
  let r=targetNPC(),p=player.position
- hitAt=time+[.39,.32,.56][gear];flashAt=time+.24
+ cue(gear?"pulse":"bump");if(r)confirmAt=time+.16;hitAt=time+[.39,.32,.56][gear];flashAt=time+.24
  if(!gear&&!r){tell('Move closer and face an NPC',.6);return}
  player.rotation.y=pi-angle
  if(gear){
  let a=p.clone().add(new T.Vector3(cos(angle)*.36,1.23,sin(angle)*.36)),b=r?r.o.position.clone().add(new T.Vector3(0,1.1,0)):a.clone().add(new T.Vector3(sin(angle)*24,-sin(pitch)*16,-cos(angle)*24))
+ if(first){a.set(p.x+cos(angle)*.17,1.5+p.y,p.z+sin(angle)*.17)
+ if(!r)b.set(p.x+sin(angle)*24,1.64+p.y-Math.tan(pitch)*24,p.z-cos(angle)*24)}
  glow.color.set(gear===1?0x5affff:0xff9d27);ray.position.lerpVectors(a,b,.5);ray.scale.y=a.distanceTo(b)
  ray.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),b.clone().sub(a).normalize());pop.position.copy(b);effectTime=time+.14
  }
@@ -868,13 +1045,18 @@ function encounters(dt,p){
 }
 const down=k=>!!keys[k]
 function clear(){keys={};joy=[0,0];pointer=null;$('#pad i').style.transform=''}
-function pause(){$('#flight').disabled=!!alertLevel||!heli.children.length;$('#race').disabled=$('#tour').disabled=$('#toggle').disabled=$('#street').disabled=!!alertLevel;if(!active)return;if(volume)volume.gain.value=0;clear();active=false;paused=true;$('main').hidden=false;$('#hud').hidden=true;$('#start').textContent='Resume';$('#race').textContent=mode?'Leave trial · Free roam':'Start River Run'}
+function pause(){if(code.length)return;$('#board').disabled=!!alertLevel||!fleet.length;$('#flight').disabled=!!alertLevel||!heli.children.length;$('#race').disabled=$('#tour').disabled=$('#toggle').disabled=$('#street').disabled=!!alertLevel;if(!active)return;if(volume)volume.gain.value=0;clear();active=false;paused=true;$('main').hidden=false;$('#hud').hidden=true;$('#start').textContent='Resume';$('#race').textContent=mode?'Leave trial · Free roam':'Start River Run'}
 function start(trial){if(alertLevel&&trial)return;if(fleet.length<4)return;$('#spots').hidden=true;if(!paused||trial){mode=trial?!mode:false;reset()}active=true;paused=false;$('main').hidden=true;$('#hud').hidden=false}
 $('#start').onclick=()=>start(false);$('#race').onclick=()=>start(true);$('#pause').onclick=pause
 if(touch)$('#help').textContent='Left thumb to move · Drag right to look · Landscape recommended'
-function blocked(x,z,radius){return x< bankEdge(z)+radius||x>11.9-radius||z< -532+radius||z>551-radius||(z>360-radius&&z<408+radius&&abs(x+50)>8-radius&&abs(x+197)>6.9-radius)||walls.some(([a,b,w,d])=>abs(x-a)<w+radius&&abs(z-b)<d+radius)}
+function blocked(x,z,radius){return x< bankEdge(z)+radius||x>11.9-radius||z< -532+radius||z>818-radius||(z>360-radius&&z<408+radius&&abs(x+50)>8-radius&&abs(x+197)>6.9-radius)||walls.some(([a,b,w,d])=>abs(x-a)<w+radius&&abs(z-b)<d+radius)}
 $('#flight').onclick=()=>{if(alertLevel)return;travel(2);drive=false;flying=true;leg=0;angle=0;heli.position.set(32,60,262)}
 function action(k){
+ if(!jobPanel.hidden){if(k==='Escape')jobPanel.hidden=true;return}
+ if(!$('#dialogue').hidden){if(k==='Enter')$('#continue').click();return}
+ if(code.length){if(/^Digit[123]$/.test(k))pressSignal(+k.at(-1));return}
+ if(active&&k==='KeyX')return useGoal()
+
  if((flying||falling)&&active){if(k==='Escape')pause();if(k==='KeyH'||k==='KeyR')reset();if(k==='KeyE'||falling&&k==='Space'){if(falling)canopy=true;else leap()}return}
  if(active&&k==='KeyE'&&!drive&&!mode&&tour<0&&!alertLevel&&heli.children.length&&gap(player.position,heli.position)<7)return launch()
  if(!$('#shop').hidden){if(k==='Escape'||k==='KeyB')closeShop();return}
@@ -890,7 +1072,7 @@ function action(k){
  if(k==='KeyG'&&atShop()&&abs(v)<.8)equip((choice+1)%4)
  if(k==='KeyE'&&!drive&&!mode&&atHome()){reset();return}
  if(k==='KeyR'){if(tour>=0)travel(0,true);else reset()}
- if(k==='KeyV')first=!first
+ if(k==='KeyV'){first=!first;lastGear=-1}
  if(k==='Space'&&!drive&&player.position.y<=.15)vy=5
  if(k==='KeyE'){
  if(!drive&&player.position.distanceTo(car.position)<3.8){drive=true;angle=heading;pitch=.16;vy=0}
@@ -910,7 +1092,7 @@ function delta(a){return Math.atan2(sin(a),cos(a))}
 const radar=$('#map').getContext('2d')
 function map(p){
  let c=radar;c.fillStyle='#112938';c.fillRect(0,0,300,300);c.save();c.translate(150-p.x*1.5,150-p.z*1.5);c.scale(1.5,1.5);c.fillStyle='#1b586c';c.fillRect(13,-230,260,500);c.fillStyle='#5b7280'
- for(let road of roads){c.beginPath();for(let [x,z] of road)c.lineTo(x,z);c.strokeStyle='#738c96';c.lineWidth=10;c.stroke()}
+ for(let road of [...roads,...avenues]){c.beginPath();for(let [x,z] of road)c.lineTo(x,z);c.strokeStyle='#738c96';c.lineWidth=10;c.stroke()}
  c.fillStyle='#60ffe2';c.font='bold 15px Arial';c.fillText('H',padX-5,padZ+4);c.fillStyle='#5b7280'
  for(let z of [252,490])c.fillRect(-195,z-5,97,10);for(let x of [-101,-50,0])c.fillRect(x-4,-110,8,220)
  for(let z of [-102,-40,21,101])c.fillRect(-106,z-4,114,8)
@@ -925,6 +1107,7 @@ function map(p){
  for(let m of markets)if(m.ready<=time){c.fillStyle='#ffc356';c.fillRect(m.x-2,m.z-2,4,4)}
  for(let r of rivals)if(r.o.visible){c.fillStyle='#ff4969';c.fillRect(r.o.position.x-1.5,r.o.position.z-1.5,3,3)}
  for(let r of patrol)if(r.o.visible&&patrol.indexOf(r)<alertLevel){c.fillStyle=sin(time*12)>0?'#4aaaff':'#ff405e';c.fillRect(r.o.position.x-3,r.o.position.z-3,6,6)}
+ if(job){let [jx,jz]=goal();c.fillStyle='#66ffdb';c.beginPath();c.arc(jx,jz,5,0,7);c.fill()}
  c.fillStyle='#62ffdb';c.fillRect(-75,66,7,8);c.fillStyle='#fcca69';c.fillRect(-85,53,6,7);c.restore();c.save();c.translate(150,150);c.rotate(angle);c.fillStyle='#65ffde';c.beginPath();c.moveTo(0,-17);c.lineTo(12,13);c.lineTo(0,8);c.lineTo(-12,13);c.fill();c.restore();c.fillStyle='white';c.font='bold 19px Arial';c.fillText('N',143,25)
 }
 let prev=0,lastHud=0
@@ -937,6 +1120,9 @@ function tick(now){
  let a=clamp(+down('KeyD')-down('KeyA')+joy[0]+axis(0),-1,1),f=clamp(+down('KeyW')-down('KeyS')+joy[1]-axis(1),-1,1),brake=down('Space')||btn(0),fast=down('ShiftLeft')||down('ShiftRight')||btn(1)
  angle+=axis(2)*dt*2.5;pitch=clamp(pitch+axis(3)*dt,-.34,.7)
  if(weather){mist.position.copy(cam.position);for(let j=1;j<coords.length;j+=3){coords[j]-=dt*(weather===1?23:3);if(coords[j]<-20)coords[j]+=40}drops.attributes.position.needsUpdate=true}
+ ambience(abs(a)+abs(f)>.14,fast)
+ if(job)mission(dt,flying?heli.position:here())
+ if(!active||code.length){if(volume)volume.gain.value=0;return}
  if(flying||falling){wave.visible=pulse.visible=bolt.visible=false;ray.visible=pop.visible=false}
  if(falling)return drop(dt,a,f)
  if(flying)return airTick(dt,a,f,fast,brake)
@@ -983,7 +1169,7 @@ function tick(now){
  if(now-lastHud>70){
  lastHud=now;map(p)
  let near=!drive&&p.distanceTo(car.position)<3.8
- $('#info').innerHTML='<b>'+ (mode?'RIVER RUN   /   '+(gate+1)+' of 8':'FREE ROAM')+'</b><br>'+(mode?'Checkpoint · '+Math.round(hypot(p.x-route[gate][0],p.z-route[gate][1]))+' m':p.x<-120&&p.z<150?(gap(p,heli.position)<40?'Blue Water Airfield':'West Loop'):p.x<-120?(p.z>408?'County Jail':'River Medical'):p.z<-391?'Lighthouse Beach':p.z<-110?'Edison Parkway':p.z>408?'Military Street':p.z>=336?'Black River':p.z>252?'Huron Avenue':p.z>111?'Pine Grove Park':p.x<-55&&p.z>27?'Poplar':p.x< -22?'West district':'Edison Parkway')
+ $('#info').innerHTML='<b>'+ (mode?'RIVER RUN   /   '+(gate+1)+' of 8':'FREE ROAM')+'</b><br>'+(mode?'Checkpoint · '+Math.round(hypot(p.x-route[gate][0],p.z-route[gate][1]))+' m':p.z>555?'South Works':p.x<-120&&p.z<150?(gap(p,heli.position)<40?'Blue Water Airfield':'West Loop'):p.x<-120?(p.z>408?'County Jail':'River Medical'):p.z<-391?'Lighthouse Beach':p.z<-110?'Edison Parkway':p.z>408?'Military Street':p.z>=336?'Black River':p.z>252?'Huron Avenue':p.z>111?'Pine Grove Park':p.x<-55&&p.z>27?'Poplar':p.x< -22?'West district':'Edison Parkway')
  $('#score').innerHTML='<b>'+(drive?Math.round(abs(v)*2.237)+' MPH · '+Math.round(integrity)+'%':'CLEPTO')+'</b><br>'+(mode?elapsed.toFixed(1)+' s':best?'Best '+best.toFixed(1)+' s':'Port Huron')
  $('#swap').hidden=!!alertLevel||!atShop()||abs(v)>=.8
  if(tour>=0)$('#info').innerHTML='<b>COAST RUN  /  '+(tour+1)+' of '+stops.length+'</b><br>'+elapsed.toFixed(1)+' s'
@@ -994,7 +1180,7 @@ function tick(now){
  $('#vitals').hidden=!free
  $('#vitals').innerHTML='<b>$'+bank+'</b>　'+life+' HP　'+kit[gear]+' <strong>'+ '★'.repeat(alertLevel)+'</strong>'
  $('#cross').hidden=!free||drive||!gear
- $('#cross').style.color=targetNPC()?'#ff5268':'#fff'
+ $('#cross').style.transform='translate(-50%,-50%) scale('+(time<confirmAt?1.48:1)+')';$('#cross').style.color=targetNPC()?'#ff5268':'#fff'
  $('#fire').textContent=gear?'Fire':'Punch'
  $('#take').hidden=!openStore
  $('#hud').style.boxShadow=time<hurtAt?'inset 0 0 70px #ff335a99':'none'
@@ -1007,7 +1193,7 @@ function tick(now){
  }
  let [x,z]=tour>=0&&drive?stops[tour]:mode&&drive?route[gate]:[car.position.x,car.position.z];$('#arrow').hidden=(free&&!drive&&gap(player.position,car.position)<12)||drive&&!mode&&tour<0||near;$('#arrow').style.transform='rotate('+delta(Math.atan2(x-p.x,p.z-z)-angle)+'rad)'
  }
- r.render(scene,cam)
+ compass(p);r.render(scene,cam);overlay(dt,abs(a)+abs(f)>.14)
 }
 $('#boost').onclick=()=>{if(drive)action('KeyR')}
 requestAnimationFrame(tick)

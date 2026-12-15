@@ -31,5 +31,14 @@ window.check10=()=>{
  for(let i=0;i<200&&falling;i++)drop(.05,0,0)
  ok(!falling&&heli.position.x===padX&&!blocked(player.position.x,player.position.z,.3),'landing and helicopter recovery')
  ok(!blocked(-197,384,2.3)&&!blocked(-259,-163,2.3),'west loop and crossing')
+ ok(crowd.every(n=>n.cast?.clips.length===3),'three clips per civilian')
+ const blockedGoals=jobs.flatMap(j=>j.steps.filter(([x,z])=>blocked(x,z,.35)))
+ ok(!blockedGoals.length,'clear objective locations '+JSON.stringify(blockedGoals))
+ clearHeat();chapter=0;chooseJob(1);ok(!job,'chapter gate')
+ chooseJob(0);$('#continue').click();let beforePay=bank
+ for(let [x,z,,op] of jobs[0].steps){drive=!op;here().set(x,0,z);mission(.03,here());if(op)useGoal()}
+ ok(!job&&chapter===1&&bank===beforePay+350,'chapter completion')
+ $('#continue').click();chooseJob(1);$('#continue').click();step=1;drive=false;player.position.set(-124,0,687);useGoal();time+=3;for(let n of [...code])pressSignal(n);ok(step===2&&!code.length,'signal lock')
+ chooseJob(3);$('#continue').click();mission(106,here());ok(!job,'timer expires')
  return tests
 }

@@ -1,3 +1,4 @@
+import {person,pose} from './people.js'
 import {clone as duplicate} from 'three/addons/utils/SkeletonUtils.js'
 import * as T from 'three'
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js'
@@ -230,10 +231,27 @@ for(let [x,z] of [[-62,355],[-38,413]]){
  box(x,3,z,5,6,5,0x955438);box(x,6,z,5.6,2,5.6,glass);cyl(x,8,z,.1,5,2.1,steel,4);walls.push([x,z,2.6,2.6])
  label(x,3,z+2.56,'BLACK RIVER',4.8);label(x,3,z-2.56,'BLACK RIVER',4.8,pi)
 }
+let brickSeed=1
+const brickwork=new Map()
+function masonry(color){
+ if(brickwork.has(color))return brickwork.get(color)
+ let tile=document.createElement('canvas');tile.width=tile.height=512
+ let g=tile.getContext('2d');g.fillStyle='#97877b';g.fillRect(0,0,512,512)
+ for(let i=0;i<32;i++)for(let j=-1;j<13;j++){
+ let x=j*42.667+(i%2)*21.333
+ g.fillStyle=new T.Color(color).multiplyScalar(.68+((brickSeed=brickSeed*16807%2147483647)/2147483647)*.54).getStyle();g.fillRect(x,i*16,41.5,14.75)}
+ let map=new T.CanvasTexture(tile);map.wrapS=map.wrapT=T.RepeatWrapping;map.repeat.set(3.6,3.8);map.colorSpace=T.SRGBColorSpace
+ let m=new T.MeshStandardMaterial({map});brickwork.set(color,m);return m
+}
+for(let side of [-1,1])for(let [begin,end] of [[265,333],[434,524]]){
+ for(let z=begin;z<end;z+=3){
+ box(-50+side*7.67,.06,z,.21,.13,2.95,cream)
+ box(-50+side*9.8,.033,z,4,.025,2.96,0xb4a495)}
+}
 const shops=['HURON  •  RECORDS','MALT SHOP','RIVER CINEMA','BLUEWATER','THE FOUNDRY','PORT HOTEL','CEDAR CAFE','GROVE PRINT']
 for(let s of [-1,1])for(let [start,n] of [[267,5],[437,7]])for(let j=0;j<n;j++){
  let x=-50+s*24,z=start+j*15,h=10+3*Math.floor(rand()*5),front=x-s*12,c=[0x9f5140,0xc19872,0x687887,0x8c4938][j%4]
- box(x,h/2,z,24,h,14.7,c);walls.push([x,z,12,7.35])
+ box(x,h/2,z,24,h,14.7,masonry(c));walls.push([x,z,12,7.35])
  for(let y of [h,h-.52,4])box(x,y,z,24.72,.24,15,cream)
  for(let y=6;y<h-1;y+=3)for(let k=-2;k<=2;k++){
  box(front,y,z+k*2.7,.22,2.23,1.69,cream);box(front-s*.13,y,z+k*2.7,.18,2,1.43,rand()<.21?gold:glass)}
@@ -241,6 +259,15 @@ for(let s of [-1,1])for(let [start,n] of [[267,5],[437,7]])for(let j=0;j<n;j++){
  box(front,1.46,z,.34,2.92,2.04,steel)
  box(front-s*.72,3.41,z,1.85,.29,14,j%2?0x20615d:0xaa3430)
  label(front-s*.4,4.52,z,shops[(j+2+s)%8],8,-s*pi/2)
+ for(let k of [-1,1]){
+ for(let q=-2;q<=2;q++)box(front-s*.21,1.68,z+k*3.94+q*1.16,.13,3.15,.055,steel)
+ box(front-s*.24,2.67,z+k*3.94,.09,.07,5.4,cream)
+ box(front-s*.23,2.97,z+k*3.94,.06,.08,5.23,gold)
+ box(front-s*.27,.3,z+k*6.8,.51,.6,.66,steel)
+ box(front-s*.27,.87,z+k*6.8,.8,1,.84,0x395642,null,0,leaf)
+ for(let q=0;q<6;q++)box(front-s*.28,h-.23,z+k*(q+1)*1.12,.61,.43,.42,cream)
+ }
+ for(let q=-8;q<=8;q++)box(front-s*1.61,3.22,z+q*.8,.09,.26,.79,q%2?cream:j%2?0x20615d:0xaa3430)
  lamp(-50+9.75*s,z+6.2)
 }
 for(let z of [263,337,433,528])for(let j=-5;j<=5;j++)box(-50+j*1.1,.06,z,.65,.02,2.8,cream)
@@ -479,12 +506,14 @@ function animateHero(name,dt){
 
 let player=group(),rig,mix,legs=[],phase=0,foot=0,drive=false,first=false,angle=.26,heading=0,pitch=.17,v=0,vy=0,active=false,paused=false,mode=false,gate=0,elapsed=0,time=0,keys={},joy=[0,0],pointer,finished='',padWas=[],best=0
 try{best=Number(localStorage.tbcRiver)||0}catch{}
+let sharedShadow
 function contact(parent,w,l){
+ if(sharedShadow){let s=sharedShadow.clone();s.scale.set(w,l,1);parent.add(s);return s}
  const c=document.createElement('canvas');c.width=c.height=128
  const ctx=c.getContext('2d'),g=ctx.createRadialGradient(64,64,0,64,64,64)
  g.addColorStop(0,'#000c');g.addColorStop(.55,'#0008');g.addColorStop(1,'#0000')
  ctx.fillStyle=g;ctx.fillRect(0,0,128,128)
- let shadow=new T.Mesh(new T.PlaneGeometry(w,l),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));parent.add(shadow);shadow.rotation.x=-pi/2;shadow.position.y=.052;return shadow
+ let shadow=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));parent.add(shadow);shadow.rotation.x=-pi/2;shadow.position.y=.064;sharedShadow=shadow;shadow.scale.set(w,l,1);return shadow
 }
 contact(car,3.55,7.45);let shade=contact(player,1.15,1.25)
 
@@ -510,7 +539,7 @@ async function init(){
  }
  $('#start').textContent='Opening Poplar  ·  '+(i+1)+' / 5'
  }
- aviation().catch(console.error);makePolice();equip(choice);$("#street").disabled=false;$('#tour').disabled=$('#toggle').disabled=false;buttons.forEach(q=>$(q).disabled=false);$('#start').innerHTML='Free roam <span>Poplar</span>'
+ aviation().catch(console.error);makePolice();populateCars();equip(choice);$("#street").disabled=false;$('#tour').disabled=$('#toggle').disabled=false;buttons.forEach(q=>$(q).disabled=false);$('#start').innerHTML='Free roam <span>Poplar</span>'
 }
 init().catch(e=>{$('#help').textContent='Load failed. Extract every file before opening.';console.error(e)})
 const atHome=()=>hypot(player.position.x+72,player.position.z-78)<3.4
@@ -519,28 +548,28 @@ $('#swap').onclick=()=>action('KeyG')
 $('#home').onclick=()=>action('KeyH')
 
 const crowd=[],traffic=[]
-for(let i=0;i<26;i++){
- let o=group(),limbs=[],z=i<6?183:i<12?300:480
- o.position.set(i<6?10:-50+(i%2?10:-10),0,z)
- box(0,1.08,0,.45,.69,.26,[0xb94d36,0x325a75,0x2a393f,0xf0be65][i%4],o,0,round)
- box(0,1.62,0,.29,.36,.3,i%3?0xad7551:0x78503f,o,0,round)
- box(0,1.8,0,.32,.15,.32,black,o,0,round)
- for(let s of [-1,1])for(let leg of [false,true]){
- let pivot=group(o);pivot.position.set(s*(leg?.116:.29),leg?.78:1.37,0)
- box(0,-.36,0,.14,.72,.16,leg?steel:0x443239,pivot)
- limbs.push([pivot,leg?s:-s])}
- crowd.push({o,z,limbs,i,hp:100,ready:0,civilian:true})
+for(let i=0;i<42;i++){
+ let o=person(i),z=i<6?183:i<16?300:i<26?480:i<30?79:i<34?241:i<36?479:i<39?-429:-125
+ scene.add(o);contact(o,1,1.12)
+ o.position.set(i<6?9:i<26?-50+(i%2?8.7:-8.7):i<30?-95+(i%2?1:-1):i<36?-150-(i%2?9:0):i<39?-42:-181,0,z)
+ crowd.push({o,z,i,hp:100,ready:0,civilian:true,phase:i*1.76,curb:o.position.x,pauseAt:time+3+(i*7)%22,wait:0,offset:0})
 }
-for(let i=0;i<10;i++){
- let o=group(),s=i%2?1:-1
+function populateCars(){
+ for(let i=0;i<18;i++){
+ let o=group(),s=i%2?1:-1,type=[0,2,3,0,3,2,0][i%7],shell=fleet[type].clone()
+ shell.visible=true;o.add(shell);contact(o,3.5,7.1)
+ let paint=[0xffffff,0xbbdadf,0x748dce,0x723044,0xedc494,0xc3a98b][i%6]
+ shell.children[0].traverse(m=>{if(m.isMesh){m.material=m.material.clone();m.material.color.multiply(new T.Color(paint));m.material.roughness=.5}})
  o.rotation.y=s>0?pi:0
- box(0,.68,0,1.93,.85,4.46,[0x226b77,0x992c24,0xd8b065,0xbecad2,0x475266,0x6c3845][i%6],o,0,round)
- box(0,1.27,.13,1.68,.66,2.51,glass,o,0,round)
- for(let q of [-1,1]){
- for(let z of [-1.39,1.39])box(q*.91,.37,z,.24,.71,.73,black,o,0,round)
- box(q*.61,.76,-2.23,.51,.22,.06,gold,o)}
- traffic.push({o,s,i})
-}
+ let parked=i>=12
+ if(parked)o.position.set(-50+s*6.3,0,[273,292,319,460,476,514][i-12])
+ let route=i<6?0:1,span=route?365:660
+ let rear=new T.MeshBasicMaterial({color:0x9d1725})
+ for(let sign of [-1,1]){
+ let y=type===2?.83:.64
+ if(!parked){box(.69*sign,y,-2.36,.34,.075,.12,gold,o);box(.69*sign,y,2.34,.31,.095,.14,rear,o)}}
+ traffic.push({o,s,i,route,span,parked,rear,axles:shell.children.slice(1),speed:8,dist:(i%6)*span/6+(route?4:14)})
+ }}
 let tour=-1,night=false,sound,osc,volume
 const stops=[...line.slice().reverse().filter((_,i)=>i%6===0),[0,-106],[0,-42],[0,21],[0,101],[0,173],[0,251],[-50,252],[-50,304],[-50,381],[-50,460],[-50,524]]
 const places=[['Lighthouse Beach',-7.55,-394,0],['Edison Parkway',0,27,0],['Pine Grove Park',0,144,pi],['Huron Avenue',-50,259,pi],['Military Street Bridge',-50,338,pi],['South bank',-50,509,0],['River Medical',-166,252,0],['County Jail',-166,490,0],['Blue Water Airfield',-192,-109,0],['West Loop',-259,-163,0]]
@@ -571,19 +600,39 @@ function updateTown(p,dt){
  if(sound){osc.frequency.value=53+abs(v)*4;volume.gain.value=drive?.062:0}
  lantern.rotation.y=time*.72;ship.position.z=480-(time*5)%960
  for(let npc of crowd){
- let {o,i,limbs,z}=npc
+ let {o,i,z}=npc
  if(npc.ready>time)continue
  if(npc.ready){npc.ready=0;npc.hp=100;o.rotation.z=0;o.position.y=0}
  if(npc.stun>time){o.rotation.z=.32;continue}
  o.rotation.z=0
- let t=time*.048+i*3.9
- o.position.z=z+sin(t)*32;o.rotation.y=cos(t)>0?0:pi;o.visible=p.distanceTo(o.position)<80
- if(o.visible)for(let [m,s] of limbs)m.rotation.x=s*.51*sin(4*o.position.z)
+ let danger=drive&&abs(v)>4&&p.distanceTo(o.position)<8
+ if(time>npc.pauseAt){npc.wait=time+1.2+(i%4)*.53;npc.pauseAt=time+13+(i%11)}
+ let idle=npc.wait>time&&!danger
+ let t=npc.phase+=idle?0:dt*(danger?.128:i<6?.041:.052)
+ let length=i<26?31:i<30?15:7
+ if(i>=30){o.position.x=npc.curb+sin(t)*length;o.rotation.y+=delta(cos(t)>0?pi/2:-pi/2,o.rotation.y)*min(1,dt*6)}
+ else{o.position.z=z+sin(t)*length;o.rotation.y+=delta(cos(t)>0?0:pi,o.rotation.y)*min(1,dt*6)}
+ if(i<30){
+ let side=i<6?-1:i<26?(i%2?1:-1):1
+ npc.offset+=((danger?1.28:0)-npc.offset)*min(1,dt*6)
+ o.position.x=npc.curb+side*npc.offset
  }
- for(let {o,s,i} of traffic){
- let z=(time*9+i*104)%620-310
- o.position.set((i<6?-101:-50)-s*2.8,0,i<6?s*z-45:335+s*z*.57)
- o.visible=(i>=6||abs(o.position.z-384)>28)&&p.distanceTo(o.position)<135
+ if(idle)o.rotation.y+=delta(i%2?-pi/2:pi/2,o.rotation.y)*min(1,dt*12)
+ let dist=p.distanceTo(o.position);o.visible=dist<(high?78:50);o.children[0].castShadow=high&&dist<28
+ if(o.visible)pose(o,time,(i>=30?o.position.x:o.position.z)*4+(cos(t)<0?pi:0),idle?0:min(1,abs(cos(t))*length*.12))
+ }
+ for(let t of traffic){
+ let {o,s,i,route,span,parked,axles}=t
+ if(!parked){
+ let x=(route?-50:-101)-s*2.8,z=(route?350:-33)+s*(t.dist-span*.5)
+ let hazard=u=>abs(u.x-x)<1.94&&(u.z-z)*s>0&&(u.z-z)*s<8.4
+ let wait=hazard(p)||hazard(car.position)||patrol.some(q=>hazard(q.o.position))||traffic.some(q=>q!==t&&!q.parked&&hazard(q.o.position))
+ t.speed=clamp(t.speed+(wait?-19:4)*dt,0,8+i%3)
+ t.dist=(t.dist+dt*t.speed)%span;t.rear.color.set(wait?0xff2727:0x94172b)
+ o.position.set(x,0,z)
+ if(o.visible)for(let axle of axles)axle.rotation.z+=t.speed*dt/.39
+ }
+ o.visible=p.distanceTo(o.position)<(high?108:70)
  }
  if(tour>=0&&drive){
  elapsed+=dt
@@ -608,9 +657,9 @@ const markets=[282,312,452,497].map((z,i)=>{
 })
 let rivals=[]
 for(let [x,z] of [[-57,282],[-52,266],[-43,312],[-57,451],[-44,494],[-3,172],[-75,94]]){
- const o=crowd[0].o.clone()
+ const o=person(40+rivals.length,'rival');contact(o,1,1.12)
  o.position.set(x,0,z);scene.add(o)
- o.children[0].material=mat(0xc43b50)
+ 
  let badge=mesh(new T.OctahedronGeometry(.137),new T.MeshBasicMaterial({color:0xff485b}),o);badge.position.y=2.07
  rivals.push({o,x,z,hp:100,angry:0,ready:0,punch:0})
 }
@@ -619,7 +668,7 @@ function makePolice(){
  for(let [x,z] of [[-48,320],[-52,467],[-101,226],[-101,59],[-101,-147],[-101,-400],[-191,489]]){
  let o=group(),shell=fleet[1].clone();shell.visible=true;o.add(shell);o.position.set(x,0,z)
  let a=box(-.42,2.14,0,.83,.2,.27,red,o),b=box(.42,2.14,0,.83,.2,.27,blue,o)
- let foot=crowd[0].o.clone();foot.children[0].material=mat(0x142542);box(.1,1.24,.14,.09,.12,.05,gold,foot);scene.add(foot);foot.visible=false
+ let foot=person(50+patrol.length,'unit');contact(foot,1,1.12);scene.add(foot);foot.visible=false
  patrol.push({o,a,b,foot,yaw:0,speed:0,stop:0,next:0,path:[]})
  }}
 function pathTo(u,p){
@@ -650,7 +699,8 @@ function chaseTick(dt,p){
  for(let off of [0,.65,-.65,1.4,-1.4]){
  let x=h.x+sin(yaw+off)*dt*4.1,z=h.z+cos(yaw+off)*dt*4.1
  if(!blocked(x,z,.32)){h.set(x,0,z);break}}
- for(let j=3;j<7;j++)c.foot.children[j].rotation.x=sin(time*10)*(j===3||j===6?.62:-.62)}
+ }
+ pose(c.foot,time,time*11,dist>.86?1:0)
  if(!called)continue
  let range=gap(h,p);nearest=min(nearest,range,d)
  if(range<(drive?2.45:1.28)&&(!drive||abs(v)<.7)&&p.y<.55&&!obstruct(h,p))contact=true
@@ -806,7 +856,7 @@ function encounters(dt,p){
  if(chase&&d<1.65&&time>=r.punch&&time>=freeze&&time>=hurtAt&&!obstruct(u,p)){
  life-=14;hurtAt=time+.46;r.punch=time+.97;if(life<=0){recover('Knocked out');return}
  }
- r.o.children[4].rotation.x=r.punch-time>.65?-1.5:0
+ pose(r.o,time,time*10,gap(goal,u)>(chase?1.38:.12)?1:0,r.punch-time>.65)
  }
  for(let m of markets){m.sign.rotation.y=time*2;m.sign.visible=m.pad.visible=m.ready<=time}
  openStore=free&&!drive&&markets.find(m=>gap(m,p)<2.7&&m.ready<=time)

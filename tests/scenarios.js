@@ -4,6 +4,10 @@ window.check10=()=>{
  street()
  const p=player.position,npc=crowd[1];npc.o.position.set(p.x,0,p.z-.3);npc.o.visible=true
  contacts(p);ok(gap(p,npc.o.position)>=.77,'pedestrian collision')
+ ok(crowd.every(n=>n.o.children[0].isSkinnedMesh)&&rivals.every(n=>n.o.children[0].isSkinnedMesh),'skinned pedestrian and rival models')
+ ok(patrol.every(c=>c.foot.children[0].isSkinnedMesh),'articulated pursuit units')
+ ok(traffic.length===18&&traffic.every(t=>t.axles.length===4),'detailed traffic and parked vehicles')
+ ok(new Set(traffic.map(t=>t.o.children[0].children[0].children[0].scale.x)).size>=3,'vehicle variety')
  const parked=patrol.map(c=>[c,c.o.position.clone()])
  time=2;attack();ok(npc.hp<100,'civilian hit');ok(parked.every(([c,pos])=>c.o.position.equals(pos)),'no teleport on dispatch')
  const c=patrol[0];c.o.position.copy(p);c.o.position.z-=3

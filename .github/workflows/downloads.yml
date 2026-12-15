@@ -1,0 +1,47 @@
+name: Publish game downloads
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/downloads.yml']
+  workflow_run:
+    workflows: ['Unleashed mobile']
+    types: [completed]
+    branches: [main]
+permissions:
+  actions: read
+  contents: write
+jobs:
+  publish:
+    if: github.event_name == 'push' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    env:
+      RUN: ${{ github.event.workflow_run.id || '49453061504' }}
+      SOURCE: ${{ github.event.workflow_run.head_sha || '4e95e2f9eabc6785fe37251b3f5115924e6edb50' }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Publish and verify downloads
+        run: |
+          set -eu
+          tag="v$(tr -d '[:space:]' < VERSION)"
+          [[ "$tag" =~ ^v[0-9.]+$ ]]
+          if gh release view "$tag" >/dev/null 2>&1; then exit 0; fi
+          gh run download "$RUN" -n TBC-Android-debug -D pkg
+          gh run download "$RUN" -n TBC-iOS-unsigned -D pkg
+          mv pkg/*.apk TBC-Android.apk
+          mv pkg/*.ipa TBC-iPhone-unsigned.ipa
+          unzip -tq TBC-Android.apk
+          unzip -tq TBC-iPhone-unsigned.ipa
+          zip -q TBC-Web.zip index.html game.js model.js flight.js cast.js home.webp logo.webp Phone-Test.cmd phone.py PLAY.md THREE-LICENSE.txt
+          sha256sum TBC-*.* > SHA256SUMS.txt
+          gh release create "$tag" --target "$SOURCE" --title "Twin Bridge City Unleashed $tag" --notes "Android debug APK. iPhone IPA requires signing before installation. Extract TBC-Web.zip and open index.html for desktop. Mobile build $RUN." TBC-Android.apk TBC-iPhone-unsigned.ipa TBC-Web.zip SHA256SUMS.txt PLAY.md CLAUDE.md
+          sleep 4
+          for file in TBC-Android.apk TBC-iPhone-unsigned.ipa TBC-Web.zip; do
+            mkdir -p check
+            curl -fsSL --retry 4 --retry-all-errors "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/$file" -o "check/$file"
+          done
+          cp SHA256SUMS.txt check/
+          cd check && sha256sum -c SHA256SUMS.txt

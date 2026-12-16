@@ -15,8 +15,8 @@ jobs:
     if: github.event_name == 'push' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     env:
-      RUN: ${{ github.event.workflow_run.id || '49453061504' }}
-      SOURCE: ${{ github.event.workflow_run.head_sha || '4e95e2f9eabc6785fe37251b3f5115924e6edb50' }}
+      RUN: ${{ github.event.workflow_run.id || '49884734843' }}
+      SOURCE: ${{ github.event.workflow_run.head_sha || '78c6763089b9e3bfb13ed9efd6deb7d6969b8538' }}
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
@@ -37,7 +37,7 @@ jobs:
           unzip -tq TBC-iPhone-unsigned.ipa
           zip -q TBC-Web.zip index.html game.js model.js flight.js cast.js home.webp logo.webp Phone-Test.cmd phone.py PLAY.md THREE-LICENSE.txt
           sha256sum TBC-*.* > SHA256SUMS.txt
-          gh release create "$tag" --target "$SOURCE" --title "Twin Bridge City Unleashed $tag" --notes "Android debug APK. iPhone IPA requires signing before installation. Extract TBC-Web.zip and open index.html for desktop. Mobile build $RUN." TBC-Android.apk TBC-iPhone-unsigned.ipa TBC-Web.zip SHA256SUMS.txt PLAY.md CLAUDE.md
+          gh release create "$tag" --target "$GITHUB_SHA" --title "Twin Bridge City Unleashed $tag" --notes "Android debug APK. iPhone IPA requires signing before installation. Extract TBC-Web.zip and open index.html for desktop. Mobile build $RUN. Gameplay source $SOURCE." TBC-Android.apk TBC-iPhone-unsigned.ipa TBC-Web.zip SHA256SUMS.txt PLAY.md CLAUDE.md
           sleep 4
           for file in TBC-Android.apk TBC-iPhone-unsigned.ipa TBC-Web.zip; do
             mkdir -p check

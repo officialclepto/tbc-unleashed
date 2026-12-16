@@ -1,0 +1,30 @@
+name: West Side early downloads
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/early13.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  early:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 47a7fbcba150375ab86147990d5833f8c59ecd58
+          persist-credentials: false
+      - run: |
+          gh run download 49850054258 -n TBC-Android-debug -D pkg
+          mv pkg/*.apk TBC-Android.apk
+          unzip -tq TBC-Android.apk
+          zip -q TBC-Web.zip index.html game.js model.js flight.js cast.js home.webp logo.webp Phone-Test.cmd phone.py PLAY.md THREE-LICENSE.txt
+          sha256sum TBC-*.* > SHA256SUMS.txt
+          gh release create v13.0-test --prerelease --target 47a7fbcba150375ab86147990d5833f8c59ecd58 --title 'West Side 13 • Android and desktop preview' --notes 'Debug APK and offline browser game. Check the latest full release for iOS.' TBC-Android.apk TBC-Web.zip SHA256SUMS.txt
+          mkdir check
+          for file in TBC-Android.apk TBC-Web.zip; do
+            curl -fsSL --retry 5 --retry-all-errors "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/v13.0-test/$file" -o "check/$file"
+          done
+          cd check && sha256sum -c ../SHA256SUMS.txt

@@ -25,41 +25,20 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
   ios:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      actions: read
-    env:
-      GH_TOKEN: ${{ github.token }}
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          fetch-depth: 0
-          persist-credentials: false
+          node-version: 22
+      - run: node verify.cjs && npm ci && npm run build && node stage.cjs && npx cap sync ios
       - run: |
-          git diff --exit-code 8ed3614bba4adee9fe07d58a6d4d2325458eb7a7 HEAD -- ios capacitor.config.json package.json package-lock.json
-          gh run download 49453061504 -n TBC-iOS-unsigned -D old
-          node stage.cjs
-          python3 - <<'PY'
-          from zipfile import ZipFile
-          from pathlib import Path
-          assets={'Payload/App.app/public/'+p.name:p.read_bytes() for p in Path('www').iterdir()}
-          dest='TBC-iPhone-unsigned.ipa'
-          with ZipFile(next(Path('old').glob('*.ipa'))) as old:
-              assert not any('_CodeSignature/' in n for n in old.namelist())
-              assert assets.keys()<=set(old.namelist())
-              with ZipFile(dest,'w') as out:
-                  for entry in old.infolist():
-                      data=old.read(entry)
-                      out.writestr(entry,assets.get(entry.filename,data))
-          with ZipFile(dest) as new, ZipFile(next(Path('old').glob('*.ipa'))) as old:
-              assert not new.testzip()
-              assert new.namelist()==old.namelist()
-              for n in new.namelist():
-                  assert new.read(n)==assets.get(n,old.read(n))
-          PY
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath Derived CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          mkdir Payload
+          cp -R Derived/Build/Products/Release-iphoneos/App.app Payload/
+          /usr/bin/ditto -c -k --keepParent Payload Unleashed-unsigned.ipa
       - uses: actions/upload-artifact@v4
         with:
           name: TBC-iOS-unsigned
-          path: TBC-iPhone-unsigned.ipa
+          path: Unleashed-unsigned.ipa
           if-no-files-found: error

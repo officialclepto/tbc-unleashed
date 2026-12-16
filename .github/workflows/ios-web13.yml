@@ -1,0 +1,45 @@
+name: West Side unsigned web update
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/ios-web13.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 47a7fbcba150375ab86147990d5833f8c59ecd58
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git diff --exit-code 8ed3614bba4adee9fe07d58a6d4d2325458eb7a7 HEAD -- ios capacitor.config.json package.json package-lock.json
+          gh run download 49453061504 -n TBC-iOS-unsigned -D old
+          node stage.cjs
+          python3 - <<'PY'
+          from zipfile import ZipFile
+          from pathlib import Path
+          assets={'Payload/App.app/public/'+p.name:p.read_bytes() for p in Path('www').iterdir()}
+          dest='TBC-iPhone-unsigned.ipa'
+          with ZipFile(next(Path('old').glob('*.ipa'))) as old:
+              assert not any('_CodeSignature/' in n for n in old.namelist())
+              assert assets.keys()<=set(old.namelist())
+              with ZipFile(dest,'w') as out:
+                  for entry in old.infolist():
+                      data=old.read(entry)
+                      out.writestr(entry,assets.get(entry.filename,data))
+          with ZipFile(dest) as new, ZipFile(next(Path('old').glob('*.ipa'))) as old:
+              assert not new.testzip()
+              assert new.namelist()==old.namelist()
+              for n in new.namelist():
+                  assert new.read(n)==assets.get(n,old.read(n))
+          PY
+          gh release upload v13.0-test TBC-iPhone-unsigned.ipa
+          gh release edit v13.0-test --title 'West Side 13 • Mobile and desktop preview' --notes 'Updated game files packaged in the unchanged unsigned Build 12 iOS shell. Sign locally before installation. Android debug APK and offline web ZIP included.'
+          curl -fsSL --retry 5 --retry-all-errors "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/v13.0-test/TBC-iPhone-unsigned.ipa" -o download.ipa
+          cmp download.ipa TBC-iPhone-unsigned.ipa

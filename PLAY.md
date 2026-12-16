@@ -1,3 +1,14 @@
+# Twin Bridge City Unleashed • River Lights 16
+
+## Try the new downtown
+
+1. Choose Night Shift · Downtown. Turn toward the red vertical sign at Sperry’s. Follow the festoon lights north toward the clock at McMorran. Both landmarks are custom exterior models.
+2. For a shortcut choose Quick travel → McMorran Arena. Exit the car, select fists and approach the entrance by the illuminated HOME ICE sign in free roam. Tap Combo challenge or press J. Tap the large fist or F on each TAP prompt. The round runs for 20 seconds. Every fourth consecutive beat earns a bonus. Score 10 points for $120. The drill uses no targets. Your best score is stored locally. Finish the round before leaving.
+3. Story & jobs now includes Sold out and After the encore at the end of the list. Both are available immediately.
+4. For the house view select Free roam from a fresh launch. If downtown has set the lighting to Twilight, use Settings to switch to Sunset.
+
+The new fight poses blend over the existing character rig. Police response includes a dispatch countdown and staggered units. Cars already parked in the city remain visible. Use the prior guide below for map and inventory controls.
+
 # Twin Bridge City Unleashed • Riverfront 15
 
 ## Riverfront controls

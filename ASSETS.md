@@ -1,3 +1,9 @@
+# Twin Bridge City Unleashed • River Lights 16
+
+## Downtown additions
+
+The next useful photos are a full front and corner view of McMorran, its clock face and the entrance lettering, then Sperry’s vertical sign from both directions and a straight-on shot of the marquee. Capture a whole facade with the sidewalk visible for scale. For the models, separate the clock, canopy and sign from the building shells. Keep the Edison statue first if already underway. No additional model is required to play Build 16.
+
 # Port Huron field list • Riverfront 15
 
 ## Start with one model

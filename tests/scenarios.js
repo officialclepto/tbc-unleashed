@@ -10,7 +10,7 @@ window.check10=()=>{
  ok(new Set(traffic.map(t=>t.o.children[0].children[0].children[0].scale.x)).size>=3,'vehicle variety')
  const parked=patrol.map(c=>[c,c.o.position.clone()])
  time=2;attack();ok(npc.hp<100,'civilian hit');ok(parked.every(([c,pos])=>c.o.position.equals(pos)),'no teleport on dispatch')
- const c=patrol[0];c.o.position.copy(p);c.o.position.z-=3
+ if(!alertLevel)raise(1);const c=patrol[0];let waiting=c.o.position.clone();chaseTick(.05,p);ok(!c.a.visible&&!c.b.visible&&c.o.position.equals(waiting),'dispatch holds cruisers');time+=6.1;c.o.position.copy(p);c.o.position.z-=3
  for(let i=0;i<8;i++)chaseTick(.05,p)
  ok(pin===0,'cruiser alone cannot arrest')
  for(let i=0;i<27;i++)chaseTick(.05,p)
@@ -53,7 +53,7 @@ window.check10=()=>{
  ok(!reportDue&&!alertLevel,'unseen incident')
  npc.o.position.copy(p);npc.ready=0;incident()
  ok(reportDue>time&&!alertLevel,'delayed witness call')
- time+=5;processReports();ok(alertLevel===1,'reported incident')
+ time+=5;processReports();ok(!alertLevel,'call still pending');time+=3.1;processReports();ok(alertLevel===1,'reported incident')
  clearHeat();ok(rig.getObjectByName('mixamorigRightHand')&&rig.getObjectByName('mixamorigLeftArm'),'avatar hand and arm bindings')
  ok(westRoads.every(path=>path.every(([x,z])=>!blocked(x,z,2.3))),'west street endpoints')
  // Living City chapter and neighborhood checks
@@ -67,7 +67,7 @@ window.check10=()=>{
  $('#resumeMap').click();ok(active&&atlas.hidden,'return from chart')
  chapter=2;chooseJob(8);ok(!job,'second chapter gated')
  chapter=3
- for(let i of [8,9,10,11]){
+ for(let i of [8,9,10,11,12,13]){
  chooseJob(i);$('#continue').click()
  for(let [x,z,title,op] of jobs[i].steps){
  drive=!op;here().set(x,0,z);mission(.03,here());if(op)useGoal()
@@ -93,5 +93,6 @@ window.check10=()=>{
  time+=12;bridgeTick(1);ok(!blocked(x,384,1),'reopen '+x)
  }
  showChart();$('#surveyToggle').click();ok(surveyMode,'street overlay');$('#resumeMap').click()
- owned=2;gear=0;saveGame();return tests
+ clearHeat();travel(22);drive=false;p.set(-57,0,274);gear=0;drillTick();document.getElementById("drill").click();ok(drillEnd>time,'arena session');let before16=bank;for(let i=0;i<10;i++){time=beat16;attack();time+=.16;guardPose();ok(restoreBones.size>=4,'guard blend '+i);cleanPose()}time=drillEnd+.1;drillBeat();ok(!alertLevel&&bank===before16+120&&record16>=10,'arena reward and no heat')
+ ok(infill>0,'infill '+infill);owned=0;gear=0;saveGame();return tests
 }

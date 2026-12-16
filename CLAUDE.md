@@ -1,3 +1,7 @@
+# Twin Bridge City Unleashed • River Lights 16
+
+Build 16 adds district.js, changes src.js, people.js, index.html and jobs.js, and retains existing save keys. New side jobs are indices 12 and 13. New destinations are 22 and 23. The rig layer restores local rotations before animation updates. Keep drill actions separate from hit processing. Tests cover delayed response, both new jobs, blend cleanup, and the score reward. Inspect on real phones for target overlap, traffic, shadow cost, thermal behavior and legibility. The landmark exteriors and cross streets are interpretations. Older build notes follow.
+
 # Twin Bridge City Unleashed • Riverfront 15
 
 Read [ASSETS.md](ASSETS.md) first. Build 15 adds shore.js and survey.js. Keep the game map and survey coordinates separate. Reproject roads, stop lines, collision, NPC paths, markers and job coordinates together before changing the existing central districts. See bridgeTick, refresh15, inVolt and surveyChart in src.js. Retain old save IDs. Verify touch targets on real hardware, especially flight, Volt and approach controls.

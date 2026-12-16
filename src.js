@@ -1,3 +1,4 @@
+import {district} from './district.js'
 import {shore,lifts} from './shore.js'
 import {base,banks} from './survey.js'
 import {city,diners} from './city.js'
@@ -294,6 +295,7 @@ for(let side of [-1,1])for(let [begin,end] of [[265,333],[434,524]]){
 const shops=['HURON  •  RECORDS','MALT SHOP','RIVER CINEMA','BLUEWATER','THE FOUNDRY','PORT HOTEL','CEDAR CAFE','GROVE PRINT']
 for(let s of [-1,1])for(let [start,n] of [[267,5],[437,7]])for(let j=0;j<n;j++){
  let x=-50+s*24,z=start+j*15,h=10+3*Math.floor(rand()*5),front=x-s*12,c=[0x9f5140,0xc19872,0x687887,0x8c4938][j%4]
+ if(s===-1&&start===267&&[0,1,3].includes(j))continue
  box(x,h/2,z,24,h,14.7,masonry(c));walls.push([x,z,12,7.35])
  for(let y of [h,h-.52,4])box(x,y,z,24.72,.24,15,cream)
  for(let y=6;y<h-1;y+=3)for(let k=-2;k<=2;k++){
@@ -548,7 +550,16 @@ city({T,box,label,strip,tree,lamp,cyl,roads,grass,asphalt,roadMat,walls,cream,go
 shore({T,box,strip,label,mesh,cyl,lamp,roads,roadMat,grass,steel,glass,gold,black,mint,cream,tree,walls,masonry,scene,group})
 roads.push([[-197,360],[-197,408]])
 buildHarbor(T,{scene,box,mesh,strip,label,cyl,roadMat,masonry,walls,tree,lamp,grass,cream,steel,gold,mint,black,glass})
-for(let {g,m,a} of batches.values()){let inst=new T.InstancedMesh(g,m,a.length);a.forEach((v,i)=>inst.setMatrixAt(i,v));inst.castShadow=inst.receiveShadow=true;scene.add(inst)}
+const infill=district({T,box,mesh,scene,walls,tree,leaf,steel,black,gold,mint,cream,glass,masonry,roads,roadMat,grass,strip,avenues,goals:jobs.flatMap(j=>j.steps)})
+// Spatial batches keep far neighborhoods out of the shadow pass.
+for(let {g,m,a:all} of batches.values()){
+ let zones=new Map()
+ for(let v of all){
+ let k=all.length>260?Math.floor(v.elements[12]/155)+','+Math.floor(v.elements[14]/155):'all'
+ if(!zones.has(k))zones.set(k,[])
+ zones.get(k).push(v)
+ }
+ for(let a of zones.values()){let inst=new T.InstancedMesh(g,m,a.length);a.forEach((v,i)=>inst.setMatrixAt(i,v));inst.castShadow=inst.receiveShadow=true;scene.add(inst)}}
 batches.clear()
 let car=group(),tires=[],fleet=[],choice=0,clips={},motion
 const names=['Crimson GT','Port Huron SUV','Rustline pickup','Muscle sedan']
@@ -607,12 +618,13 @@ halo.rotation.x=pi/2;halo.position.y=.16
 let gem=mesh(new T.OctahedronGeometry(.52),mint,beacon);gem.position.y=3
 let shaft=mesh(new T.CylinderGeometry(.9,2.85,8,24,1,true),new T.MeshBasicMaterial({color:0x57f9ef,transparent:true,opacity:.12,depthWrite:false,side:T.DoubleSide}),beacon);shaft.position.y=4
 beacon.visible=false
-let job=null,step=0,chapter=0,completed=0,remaining=0,code=[],beat=0,reveal=0,jobId=-1
+let drillEnd=0,job=null,step=0,chapter=0,completed=0,remaining=0,code=[],beat=0,reveal=0,jobId=-1
 try{let d=JSON.parse(localStorage.harbor12);chapter=clamp(d.chapter|0,0,6);completed=d.done|0}catch{}
 const storyOrder=[0,1,2,8,9,10]
 const goal=()=>job?.steps[step]
 const jobPanel=$('#dispatch'),signal=$('#signal')
 function clearJob(){
+ $('#drill').hidden=true;drillEnd=0
  job=null;jobId=-1;step=0;beacon.visible=false;$('#task').hidden=$('#use').hidden=signal.hidden=true;code=[]
 }
 function openBoard(){
@@ -751,10 +763,11 @@ function populateCars(){
  }}
 let tour=-1,night=false,sound,osc,volume
 const stops=[...line.slice().reverse().filter((_,i)=>i%6===0),[0,-106],[0,-42],[0,21],[0,101],[0,173],[0,251],[-50,252],[-50,304],[-50,381],[-50,460],[-50,524]]
-const places=[['Lighthouse Beach',-7.55,-394,0],['Edison Parkway',0,27,0],['Pine Grove Park',0,144,pi],['Huron Avenue',-50,259,pi],['Military Street Bridge',-50,338,pi],['South bank',-50,509,0],['River Medical',-166,252,0],['County Jail',-166,490,0],['Blue Water Airfield',-192,-109,0],['West Loop',-259,-163,0],['South Works',-50,575,pi],['Quay FM',-53,697,0],['Scott Street',-445,-184,pi/2],['24th Street',-475,246,pi],['South Park',-456,600,pi],['Bridge walk',0,-43,0],['Ball field',-50,191,0],['Volt Armory',-268,225,0],['7th / Erie',-197,342,pi],['10th Street',-330,342,pi],['Dove Street',-498,946,pi],['Edison statue',0,-58,pi/2]]
+const places=[['Lighthouse Beach',-7.55,-394,0],['Edison Parkway',0,27,0],['Pine Grove Park',0,144,pi],['Huron Avenue',-50,259,pi],['Military Street Bridge',-50,338,pi],['South bank',-50,509,0],['River Medical',-166,252,0],['County Jail',-166,490,0],['Blue Water Airfield',-192,-109,0],['West Loop',-259,-163,0],['South Works',-50,575,pi],['Quay FM',-53,697,0],['Scott Street',-445,-184,pi/2],['24th Street',-475,246,pi],['South Park',-456,600,pi],['Bridge walk',0,-43,0],['Ball field',-50,191,0],['Volt Armory',-268,225,0],['7th / Erie',-197,342,pi],['10th Street',-330,342,pi],['Dove Street',-498,946,pi],['Edison statue',0,-58,pi/2],['McMorran Arena',-50,288,-.77],["Sperry’s Moviehouse",-51,322,-.82]]
 function travel(i,run=false){if(alertLevel||reportDue)return;$('#spots').hidden=true;
  mode=false;reset();clear();paused=false;active=true;$('main').hidden=true;$('#hud').hidden=false
  let [,x,z,h]=places[i];drive=true;car.position.set(x,0,z);heading=angle=h;car.rotation.y=-h;pitch=i===0?-.063:.105
+ if(i===22||i===23){pitch=-.18;until=0}
  if(i===8){drive=false;player.position.set(padX,0,padZ+6);player.rotation.y=pi;car.position.set(-181,0,-110)}
  if(run){pitch=.11;car.position.set(line.at(-1)[0],0,-453);angle=heading=pi;car.rotation.y=-pi;tour=0;target()}
 }
@@ -807,7 +820,7 @@ function ambience(walk,fast){
  if(flying)noteFX(75,33,.109,.118,'triangle')
  if(weather||falling||flying)noteFX(falling?1700:weather===1?3600:550,100,.65,falling?.085:.025,'dust')}
  if(!flying&&!falling&&!drive&&walk&&player.position.y<.17&&time>nextStep){nextStep=time+(fast?.24:.36);noteFX(720,160,.135,.082,'dust');noteFX(88,43,.095,.054)}
- if(alertLevel&&time>nextAlert){nextAlert=time+1.28;noteFX(490,830,.64,.032);noteFX(830,490,.64,.032,'sine',.64)}
+ if(alertLevel&&time>=dispatchAt&&time>nextAlert){nextAlert=time+1.28;noteFX(490,830,.64,.032);noteFX(830,490,.64,.032,'sine',.64)}
 }
 function updateTown(p,dt){
  if(sound){osc.frequency.value=53+abs(v)*4;volume.gain.value=drive?.062:0}
@@ -901,7 +914,7 @@ function pathTo(u,p){
 function chaseTick(dt,p){
  let nearest=Infinity,contact=false
  for(let [i,c] of patrol.entries()){
- let u=c.o.position,d=gap(u,p),called=i<alertLevel
+ let u=c.o.position,d=gap(u,p),called=i<alertLevel&&time>=dispatchAt+i*4
  c.a.visible=called&&sin(time*14)>0;c.b.visible=called&&!c.a.visible
  if(!called&&!c.foot.visible)continue
  let h=c.foot.position
@@ -932,7 +945,7 @@ function chaseTick(dt,p){
  c.stop=d<8&&c.speed<.6?c.stop+dt:0
  if(c.stop>.55){h.set(u.x+cos(c.yaw)*1.65,0,u.z+sin(c.yaw)*1.65);if(blocked(h.x,h.z,.35))h.copy(u);c.foot.visible=true}
  }
- if(!alertLevel)return
+ if(!alertLevel||time<dispatchAt)return
  pin=contact?pin+dt:0
  if(pin>2.4){recover('Busted');return}
  escapeTime=nearest>25?escapeTime+dt:0
@@ -968,8 +981,9 @@ function contacts(p){
 }
 function street(){
  if(alertLevel||reportDue)return
- travel(3);drive=false;car.position.set(-54,0,288);player.position.set(-57,0,286);angle=0;pitch=.09;player.rotation.y=pi
- tell('B  •  Gear    /    Gold diamond  •  Store',3)
+ travel(3);drive=false;car.position.set(-55,0,313);player.position.set(-57.8,0,326);angle=-.39;pitch=-.085;player.rotation.y=pi-angle
+ if(!night)$('#night').click()
+ tell('RIVER LIGHTS   /   Sperry’s  •  Huron Ave',3)
 }
 function shop(){
  if(drive||alertLevel||mode||tour>=0)return tell('Gear available on foot in clear free roam')
@@ -987,7 +1001,7 @@ $('#back').onclick=closeShop;$('#street').onclick=street
 for(let [id,key] of [['buy','KeyB'],['fire','KeyF'],['take','KeyT'],['cycle','KeyQ']]){
  let el=$id(id);el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);keys[key]=true;action(key)};el.onlostpointercapture=()=>keys[key]=false
 }
-let reportDue=0
+let dispatchAt=0,reportDue=0
 function processReports(){if(reportDue&&time>=reportDue)raise(1)}
 function incident(){
  if(alertLevel)return
@@ -995,12 +1009,13 @@ function incident(){
  const sees=(o,r)=>gap(o.position,p)<r&&!obstruct(o.position,p)
  if(officers.some(q=>sees(q.o,25))||patrol.some(c=>sees(c.foot.visible?c.foot:c.o,24))){raise(1);return}
  if(!reportDue&&crowd.some(q=>time>=q.ready&&sees(q.o,17))){
- reportDue=time+4;tell('Witness calling  /  ID reported',3)
+ reportDue=time+8;tell('Witness calling  /  ID reported',3)
  }
 }
 function raise(n){
  reportDue=0
  let p=here()
+ if(!alertLevel)dispatchAt=time+6
  if(!alertLevel)patrol.sort((a,b)=>gap(a.o.position,p)-gap(b.o.position,p))
  alertLevel=min(3,alertLevel+n);escapeTime=0
 }
@@ -1010,6 +1025,7 @@ function obstruct(a,b){
  return false
 }
 function clearHeat(){
+ dispatchAt=0
  reportDue=0
  alertLevel=pin=escapeTime=unpaid=opening=0;trail=[];patrol.forEach(c=>{c.speed=c.stop=0;c.path=[]})
 }
@@ -1091,13 +1107,80 @@ function targetNPC(){
  }
  return best
 }
-let combo=0,lastSwing=-5
+let combo=0,lastSwing=-5,guardStart=-5
+const restoreBones=new Map()
+let chain=0,score16=0,record16=0,beat16=0,lastBeep=0
+try{record16=Number(localStorage.arena16)||0}catch{}
+function atArena(){return !job&&!gear&&!drive&&!alertLevel&&!reportDue&&!mode&&!falling&&!flying&&tour<0&&gap(here(),{x:-57,z:274})<7}
+function finishDrill(){
+ if(!drillEnd)return
+ drillEnd=0
+ if(score16>record16){record16=score16;try{localStorage.arena16=record16}catch{}}
+ let reward=score16>=10?120:0
+ bank+=reward;saveGame();tell('Arena  •  '+score16+' pts  /  Best '+record16+(reward?'   +$120':''),4)
+}
+function drillTick(){
+ if(drillEnd&&(time>=drillEnd||!atArena()))finishDrill()
+ let button=$('#drill')
+ button.hidden=!atArena()
+ if(!button.hidden)button.textContent=drillEnd?'⚡ '+score16+'  ·  '+Math.ceil(drillEnd-time)+'s  /  '+(Math.abs(time-beat16)<.19?'TAP!':'Wait'):'Arena   /   Combo challenge'
+}
+$('#drill').onclick=()=>{
+ if(drillEnd||!atArena())return
+ drillEnd=time+20;beat16=time+.9;score16=chain=0
+ tell('Tap the fist on each beat   /   10 points earns $120',3)
+}
+function drillBeat(){
+ if(!drillEnd)return
+ if(time>=drillEnd||!atArena()){finishDrill();return}
+ if(time>beat16+.19){beat16+=.84;chain=0}
+ if(time>=beat16-.19&&beat16!==lastBeep){lastBeep=beat16;cue('check')}
+}
+function cleanPose(){for(let [bone,q] of restoreBones)bone.quaternion.copy(q);restoreBones.clear()}
+function articulated(name){
+ let bone=rig.getObjectByName('mixamorig'+name)
+ if(bone&&!restoreBones.has(bone))restoreBones.set(bone,bone.quaternion.clone())
+ return bone
+}
+function guardPose(){
+ let age=time-lastSwing
+ if(drive||gear||age>1.24)return
+ const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)}
+ let strength=ease((time-guardStart)/.10)*ease((1.24-age)/.42)
+ let u=age/[.37,.41,.46,.62][combo],driveArm=ease((u-.09)/.34)*(1-ease((u-.44)/.56))
+ let turn=(combo%2?-1:1)*(driveArm-.26*Math.sin(pi*min(1,u*2)))
+ for(let [name,amount] of [['Spine',.22],['Spine1',.19],['Spine2',.17],['Neck',-.26]]){
+ let bone=articulated(name);if(bone){bone.rotateY(strength*turn*amount);bone.rotateX(strength*(.045+.06*driveArm))}
+ }
+ for(let side of ['Right','Left']){
+ let sign=side==='Right'?-1:1,v=(sign===-1)===(combo%2===0)?driveArm:0
+ let arc=combo===2?Math.sin(pi*v)*.87:0,lift=combo===3?.48*v:0
+ let arm=articulated(side+'Arm'),fore=articulated(side+'ForeArm')
+ if(!arm||!fore)continue
+ for(let b of [arm,fore]){
+ let local=b.children[0].position.clone().normalize().applyQuaternion(b.quaternion)
+ let dir=b===arm?new T.Vector3(sign*(.19+arc),-.81+.7*v,.54+.52*v):new T.Vector3(-sign*(.24+arc),.96-1.02*v+lift,.38+.71*v)
+ dir.normalize().applyQuaternion(player.quaternion).applyQuaternion(b.parent.getWorldQuaternion(new T.Quaternion()).invert())
+ let q=new T.Quaternion().setFromUnitVectors(local,dir).multiply(b.quaternion)
+ b.quaternion.slerp(q,strength)
+ }
+ }
+}
 function attack(){
  if(!active||drive||mode||tour>=0||time<hitAt||time<freeze)return
- if(!gear){combo=time-lastSwing<.85?(combo+1)%4:0;lastSwing=time}
+ if(!gear){
+ if(time-lastSwing>.86)guardStart=time
+ combo=time-lastSwing<.86?(combo+1)%4:0;lastSwing=time
+ }
+ if(drillEnd){
+ if(Math.abs(time-beat16)<=.19){chain++;score16+=chain%4?1:3;cue('check');beat16+=.84}
+ else{chain=0;cue('bump')}
+ hitAt=time+.33
+ return
+ }
  let r=targetNPC(),p=player.position
- cue(gear?"pulse":"bump");if(r)confirmAt=time+.16;hitAt=time+[combo===3?.53:.305,.32,.56,.43,.65][gear];flashAt=time+.24
- if(!gear&&!r){tell('Move closer and face an NPC',.6);return}
+ cue(gear?"pulse":"bump");if(r)confirmAt=time+.16;hitAt=time+[[.37,.41,.46,.62][combo],.32,.56,.43,.65][gear];flashAt=time+.24
+ if(!gear&&!r)return
  player.rotation.y=pi-angle
  if(gear){
  let a=p.clone().add(new T.Vector3(cos(angle)*.36,1.23,sin(angle)*.36)),b=r?r.o.position.clone().add(new T.Vector3(0,1.1,0)):a.clone().add(new T.Vector3(sin(angle)*24,-sin(pitch)*16,-cos(angle)*24))
@@ -1125,15 +1208,17 @@ function encounters(dt,p){
  wave.scale.setScalar(.06+(1-kick)*(gear===2?.43:.22));wave.position.set(-.36,1.36,1.07+(1-kick)*1.35)
  bolt.visible=pulse.visible&&kick>.6;bolt.scale.setScalar(kick);bolt.position.set(-.36,1.4,1.05)
  if(pulse.visible){player.rotation.y=pi-angle;pulse.position.y+=sin(time*5)*.015;pulse.rotation.x+=pitch*.65}
- if(free&&down('KeyF'))attack()
+ if(free&&!drillEnd&&down('KeyF'))attack()
  for(let r of rivals){
  let u=r.o.position,d=gap(u,p)
  if(r.ready>time)continue
  if(r.ready){r.o.rotation.z=0;u.y=0}
  if(!r.o.visible&&time>=r.ready){r.o.visible=true;r.hp=100;u.set(r.x,0,r.z)}
  r.ready=0;if(!r.o.visible)continue
- r.o.rotation.y=Math.atan2(p.x-u.x,p.z-u.z);r.o.rotation.x=time<r.stun?-.21:0
- let chase=free&&!drive&&r.angry>time&&d<17
+ r.o.rotation.y+=delta(Math.atan2(p.x-u.x,p.z-u.z)-r.o.rotation.y)*min(1,dt*9)
+ let recoil=clamp(((r.stun||0)-time)/.24,0,1)
+ r.o.rotation.x=-.31*sin(pi*recoil);r.o.rotation.z=.13*sin(pi*recoil)*(combo%2?1:-1)
+ let chase=free&&!drive&&r.angry>time&&d<17&&!recoil
  let goal=chase?p:r
  if(gap(goal,u)>(chase?1.38:.12)){
  let a=Math.atan2(goal.x-u.x,goal.z-u.z),x=u.x+sin(a)*dt*2.7,z=u.z+cos(a)*dt*2.7
@@ -1142,7 +1227,7 @@ function encounters(dt,p){
  if(chase&&d<1.65&&time>=r.punch&&time>=freeze&&time>=hurtAt&&!obstruct(u,p)){
  life-=14;hurtAt=time+.46;r.punch=time+.97;if(life<=0){recover('Knocked out');return}
  }
- pose(r.o,time,time*10,gap(goal,u)>(chase?1.38:.12)?1:0,r.punch-time>.65)
+ pose(r.o,time,time*10,gap(goal,u)>(chase?1.38:.12)?1:0,max(0,(r.punch-time-.46)/.51))
  }
  for(let m of markets){m.sign.rotation.y=time*2;m.sign.visible=m.pad.visible=m.ready<=time}
  openStore=free&&!drive&&markets.find(m=>gap(m,p)<2.7&&m.ready<=time)
@@ -1172,6 +1257,7 @@ function action(k){
  if(active&&k==='KeyE'&&!drive&&!mode&&tour<0&&!alertLevel&&heli.children.length&&gap(player.position,heli.position)<7)return launch()
  if(!$('#shop').hidden){if(k==='Escape'||k==='KeyB')closeShop();return}
  if(active){
+ if(k==='KeyJ'&&atArena())return $('#drill').click()
  if(k==='KeyB')return shop()
  if(k==='KeyF')return attack()
  if(k==='KeyQ'){gear=(gear+1)%(owned+1);saveGame();tell(kit[gear]);return}
@@ -1374,7 +1460,7 @@ function map(p){
  }
  for(let m of markets)if(m.ready<=time){c.fillStyle='#ffc356';c.fillRect(m.x-2,m.z-2,4,4)}
  for(let r of rivals)if(r.o.visible){c.fillStyle='#ff4969';c.fillRect(r.o.position.x-1.5,r.o.position.z-1.5,3,3)}
- for(let r of patrol)if(r.o.visible&&patrol.indexOf(r)<alertLevel){c.fillStyle=sin(time*12)>0?'#4aaaff':'#ff405e';c.fillRect(r.o.position.x-3,r.o.position.z-3,6,6)}
+ for(let r of patrol)if(r.o.visible&&patrol.indexOf(r)<alertLevel&&time>=dispatchAt+4*patrol.indexOf(r)){c.fillStyle=sin(time*12)>0?'#4aaaff':'#ff405e';c.fillRect(r.o.position.x-3,r.o.position.z-3,6,6)}
  if(job){let [jx,jz]=goal();c.fillStyle='#66ffdb';c.beginPath();c.arc(jx,jz,5,0,7);c.fill()}
  if(marker){c.fillStyle='#ff6969';c.beginPath();c.arc(marker[1],marker[2],6,0,7);c.fill()}
  c.fillStyle='#62ffdb';c.fillRect(-75,66,7,8);c.fillStyle='#fcca69';c.fillRect(-85,53,6,7);c.restore();c.save();c.translate(150,150);c.rotate(angle);c.fillStyle='#65ffde';c.beginPath();c.moveTo(0,-17);c.lineTo(12,13);c.lineTo(0,8);c.lineTo(-12,13);c.fill();c.restore();c.fillStyle='white';c.font='bold 19px Arial';c.fillText('N',143,25)
@@ -1385,7 +1471,7 @@ function tick(now){
  let gp;try{gp=navigator.getGamepads?.()[0]}catch{} let axis=n=>gp&&abs(gp.axes[n])>.15?gp.axes[n]:0,btn=n=>gp?.buttons[n]?.pressed
  for(let [n,k] of [[0,'Space'],[2,'KeyE'],[3,'KeyV'],[9,active?'Escape':'Enter']]){if(btn(n)&&!padWas[n])action(k);padWas[n]=btn(n)}
  if(!active)return
- time+=dt;bridgeTick(dt);water.material.uniforms.time.value=time
+ cleanPose();time+=dt;drillBeat();bridgeTick(dt);water.material.uniforms.time.value=time
  let a=clamp(+down('KeyD')-down('KeyA')+joy[0]+axis(0),-1,1),f=clamp(+down('KeyW')-down('KeyS')+joy[1]-axis(1),-1,1),brake=down('Space')||btn(0),fast=down('ShiftLeft')||down('ShiftRight')||btn(1)
  angle+=axis(2)*dt*2.5;pitch=clamp(pitch+axis(3)*dt,-.34,.7)
  if(weather){mist.position.copy(cam.position);for(let j=1;j<coords.length;j+=3){coords[j]-=dt*(weather===1?23:3);if(coords[j]<-20)coords[j]+=40}drops.attributes.position.needsUpdate=true}
@@ -1420,10 +1506,11 @@ function tick(now){
  }
  contacts(p)
  encounters(dt,p)
+ guardPose()
  fleet[choice].children[0].scale.x=.94+.0006*integrity
  car.rotation.z=max(0,crashAt-time)*.055*sin(time*33)
  smoke.forEach((m,i)=>{m.visible=integrity<65;let t=(time*.8+i/7)%1;m.position.set(.3*sin(i),1+t*2,-1.5+t);m.scale.setScalar((.13+t*.4)*(100-integrity)/85);m.material.opacity=(1-t)*.64})
- if(!drive&&(time<flashAt||pulse.visible)){
+ if(!drive&&pulse.visible){
  const swing=Math.sin(pi*clamp((time-lastSwing)/.24,0,1))
  for(let side of ['Right','Left']){
  let arm=rig.getObjectByName('mixamorig'+side+'Arm'),hand=rig.getObjectByName('mixamorig'+side+'Hand')
@@ -1452,10 +1539,11 @@ function tick(now){
  let dist=first?0:drive?7:4.5,ht=first?1.64:drive?1.3:1.23
  if(!first)for(let l=.35;l<dist;l+=.18){let x=p.x-sin(angle)*l,z=p.z+cos(angle)*l;if(walls.some(([u,w,b,d])=>abs(x-u)<b+.18&&abs(z-w)<d+.18)){dist=l-.2;break}}
  cam.position.set(p.x-sin(angle)*dist,p.y+max(.34,ht+dist*sin(pitch)),p.z+cos(angle)*dist)
+ if(!drive&&!gear&&!first&&time-lastSwing<.42){let t=time-lastSwing;cam.position.y+=.052*sin(t*19)*(1-t/.42)}
  if(!drive&&!first&&!mode&&tour<0){cam.position.x+=cos(angle)*.79;cam.position.z+=sin(angle)*.79}
  cam.rotation.set(-pitch,-angle,0,'YXZ');sky.position.copy(cam.position);sun.position.copy(p).add(new T.Vector3(39,22,-54));sun.target.position.copy(p)
  if(now-lastHud>70){
- lastHud=now;map(p);service(p);$('#hud').className=drive?'drive':''
+ lastHud=now;map(p);service(p);drillTick();$('#hud').className=drive?'drive':''
  let near=!drive&&p.distanceTo(car.position)<3.8
  $('#info').innerHTML='<b>'+ (mode?'RIVER RUN   /   '+(gate+1)+' of 8':'FREE ROAM')+'</b><br>'+(mode?'Checkpoint · '+Math.round(hypot(p.x-route[gate][0],p.z-route[gate][1]))+' m':p.z>830?'South end':abs(p.z-384)<53&&abs(p.x+197)<12?'7th / Erie':abs(p.z-384)<53&&abs(p.x+330)<12?'10th Street':p.x< -225&&p.z>408?'South Park':p.x< -245&&p.z>122?'24th Street':p.x< -288?'Scott Street district':p.z>555?'South Works':p.x<-120&&p.z<150?(gap(p,heli.position)<40?'Blue Water Airfield':'West Loop'):p.x<-120?(p.z>408?'County Jail':'River Medical'):p.z<-391?'Lighthouse Beach':p.z<-110?'Edison Parkway':p.z>408?'Military Street':p.z>=336?'Black River':p.z>252?'Huron Avenue':p.z>111?'Pine Grove Park':p.x<-55&&p.z>27?'Poplar':p.x< -22?'West district':'Edison Parkway')
  $('#score').innerHTML='<b>'+(drive?Math.round(abs(v)*2.237)+' MPH · '+Math.round(integrity)+'%':'CLEPTO')+'</b><br>'+(mode?elapsed.toFixed(1)+' s':best?'Best '+best.toFixed(1)+' s':'Port Huron')
@@ -1466,7 +1554,7 @@ function tick(now){
  let free=!mode&&tour<0
  $('#fight').hidden=!free||drive
  $('#vitals').hidden=!free
- $('#vitals').innerHTML='<span><mark>$</mark>$'+bank+'</span><span><em>♥</em>'+life+' HP</span><span>'+icon(gear?'burst':'fist')+kit[gear]+'</span><strong>'+(reportDue?'Call '+Math.ceil(reportDue-time)+'s':'★'.repeat(alertLevel))+'</strong>'
+ $('#vitals').innerHTML='<span><mark>$</mark>$'+bank+'</span><span><em>♥</em>'+life+' HP</span><span>'+icon(gear?'burst':'fist')+kit[gear]+'</span><strong>'+(reportDue?'Call '+Math.ceil(reportDue-time)+'s':alertLevel&&time<dispatchAt?'Dispatch '+Math.ceil(dispatchAt-time)+'s':'★'.repeat(alertLevel))+'</strong>'
  $('#cross').hidden=!free||drive||!gear
  $('#cross').style.transform='translate(-50%,-50%) scale('+(time<confirmAt?1.48:1)+')';$('#cross').style.color=targetNPC()?'#ff5268':'#fff'
  $('#fire').textContent=gear?'Fire':'Punch'
@@ -1477,7 +1565,7 @@ function tick(now){
  else if(!drive&&targetNPC())$('#tip').textContent='F  /  '+(gear?'Fire':'Punch')+' • '+targetNPC().hp+' HP'
  if(!drive&&heli.children.length&&gap(player.position,heli.position)<7&&!alertLevel){$('#enter').textContent='Fly';$('#tip').textContent='E / Fly helicopter'}
  if(openStore)$('#tip').textContent=opening?'Robbing '+Math.floor(opening/1.6*100)+'%':'Hold T / Rob  •  $225'
- if(alertLevel&&time>=until&&!opening)$('#tip').textContent=pin?'Arrest '+Math.floor(pin/2.4*100)+'%':'Wanted  •  Clear '+Math.floor(escapeTime)+'/12s  •  $'+unpaid
+ if(alertLevel&&time>=dispatchAt&&time>=until&&!opening)$('#tip').textContent=pin?'Arrest '+Math.floor(pin/2.4*100)+'%':'Wanted  •  Clear '+Math.floor(escapeTime)+'/12s  •  $'+unpaid
  }
  let [x,z]=tour>=0&&drive?stops[tour]:mode&&drive?route[gate]:[car.position.x,car.position.z];$('#arrow').hidden=(free&&!drive&&gap(player.position,car.position)<12)||drive&&!mode&&tour<0||near;$('#arrow').style.transform='rotate('+delta(Math.atan2(x-p.x,p.z-z)-angle)+'rad)'
  }

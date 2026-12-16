@@ -113,7 +113,8 @@ export function pose(o,t,phase,stride,punch=false){
   thigh.rotation.x=-stride*(swing*.49+lift*.3)
   calf.rotation.x=.06+stride*(.81*lift+.09)
   foot.rotation.x=-.68*(calf.rotation.x+thigh.rotation.x)
-  arm.rotation.z=s*.106;arm.rotation.x=punch&&s>0?-1.48:stride*swing*.4+.09
-  lower.rotation.x=punch&&s>0?-.1:-.23-stride*(.21+.17*swing)
+  let blend=punch?Math.sin(Math.PI*punch):0,reach=blend*(s>0?1:.48)
+  arm.rotation.z=s*(.106+.26*blend);arm.rotation.x=stride*swing*.4+.09-1.68*reach;chest.rotation.y+=.19*blend
+  lower.rotation.x=-.23-stride*(.21+.17*swing)-blend*(s>0?.16:1.8)
  }
 }

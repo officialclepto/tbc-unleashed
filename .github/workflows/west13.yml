@@ -1,0 +1,65 @@
+name: Build 13 alternate Mac runner
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/west13.yml']
+permissions:
+  contents: read
+jobs:
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 47a7fbcba150375ab86147990d5833f8c59ecd58
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node verify.cjs && npm ci && npm run build && node stage.cjs && npx cap sync ios
+      - run: |
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release -destination 'generic/platform=iOS' -derivedDataPath Derived CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          mkdir Payload
+          cp -R Derived/Build/Products/Release-iphoneos/App.app Payload/
+          /usr/bin/ditto -c -k --keepParent Payload Unleashed-unsigned.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TBC-iOS-unsigned
+          path: Unleashed-unsigned.ipa
+          if-no-files-found: error
+  publish:
+    needs: ios
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    env:
+      RUN: '49850054258'
+      SOURCE: '47a7fbcba150375ab86147990d5833f8c59ecd58'
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SOURCE }}
+          persist-credentials: false
+      - name: Publish and verify downloads
+        run: |
+          set -eu
+          tag="v$(tr -d '[:space:]' < VERSION)"
+          [[ "$tag" =~ ^v[0-9.]+$ ]]
+          if gh release view "$tag" >/dev/null 2>&1; then exit 0; fi
+          gh run download "$RUN" -n TBC-Android-debug -D pkg
+          gh run download "$GITHUB_RUN_ID" -n TBC-iOS-unsigned -D pkg
+          mv pkg/*.apk TBC-Android.apk
+          mv pkg/*.ipa TBC-iPhone-unsigned.ipa
+          unzip -tq TBC-Android.apk
+          unzip -tq TBC-iPhone-unsigned.ipa
+          zip -q TBC-Web.zip index.html game.js model.js flight.js cast.js home.webp logo.webp Phone-Test.cmd phone.py PLAY.md THREE-LICENSE.txt
+          sha256sum TBC-*.* > SHA256SUMS.txt
+          gh release create "$tag" --target "$SOURCE" --title "Twin Bridge City Unleashed $tag" --notes "Android debug APK. iPhone IPA requires signing before installation. Extract TBC-Web.zip and open index.html for desktop. Mobile build $RUN." TBC-Android.apk TBC-iPhone-unsigned.ipa TBC-Web.zip SHA256SUMS.txt PLAY.md CLAUDE.md
+          sleep 4
+          for file in TBC-Android.apk TBC-iPhone-unsigned.ipa TBC-Web.zip; do
+            mkdir -p check
+            curl -fsSL --retry 4 --retry-all-errors "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/download/$tag/$file" -o "check/$file"
+          done
+          cp SHA256SUMS.txt check/
+          cd check && sha256sum -c SHA256SUMS.txt

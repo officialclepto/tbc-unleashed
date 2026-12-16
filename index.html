@@ -60,11 +60,59 @@
 #atlas small{line-height:1.35}
 @media(max-width:740px){#hud #score{display:none}#hud #info{font-size:9px;max-width:17vw}#hud #vitals{font-size:9px;padding:6px}#hud #tip,#hud #task{max-width:33vw;left:46%}}
 #hud #enter::before{content:"";display:block;width:18px;height:18px;margin:0 auto 2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 17V9L6 4H18L21 9V17H3ZM3 10H21M6 14H8M16 14H18M5 17V20M19 17V20' fill='none' stroke='white' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}#hud #jump::before{content:"";display:block;width:18px;height:18px;margin:0 auto 2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20V4M5 11L12 4L19 11M4 21H20' fill='none' stroke='white' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}#hud #boost::before{content:"";display:block;width:18px;height:18px;margin:0 auto 2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 17L10 10L3 3M12 17L19 10L12 3' fill='none' stroke='white' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}#hud #look::before{content:"";display:block;width:18px;height:18px;margin:0 auto 2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 12Q12 -3 22 12Q12 27 2 12ZM15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12' fill='none' stroke='white' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}#hud #home::before{content:"";display:block;width:18px;height:18px;margin:0 auto 2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 11L12 3L22 11M5 10V21H19V10M10 21V14H14V21' fill='none' stroke='white' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}</style>
-<section id="atlas" hidden><canvas id="cityMap"></canvas><aside><h2>PORT HURON</h2><small id="pinInfo">Tap the map or choose a destination</small><div id="districts"></div><button id="erase">Clear pin</button><button id="resumeMap">Back to city</button></aside></section>
+<style>
+#hud{--dia:min(29vh,14vw);--edge:max(env(safe-area-inset-left),1vw);--right:max(env(safe-area-inset-right),1vw);--round:min(12vh,5.75vw);--side:min(8.3vh,4.2vw);--glass:linear-gradient(145deg,#061319f0,#100e13bd);font-family:Arial,sans-serif}
+#hud #map{top:3%;z-index:2;border-color:#26e2ec}
+#hud #info,#hud #score{top:2.3%;border:0;background:var(--glass);clip-path:polygon(0 0,100% 0,94% 100%,0 100%);padding:1.4vh 2.2vw 1.4vh 2vw;font-size:min(3vh,1.5vw);min-height:9vh;line-height:1.15;text-align:left}
+#hud #info{left:calc(var(--edge) + var(--dia) * .78);padding-left:3.1vw;min-width:14vw}
+#hud #score{right:calc(var(--right) + var(--side) + .65vw);padding-left:5.8vw;min-width:16vw;display:block}
+#score b,#info b{font-weight:900;color:#19fcff}#score b{color:white}
+#hud #portrait{z-index:5;pointer-events:none;top:2%;right:calc(var(--right) + var(--side) + 12vw);width:10vh;height:10vh;inset-inline-start:auto;bottom:auto;border-radius:17%;border:1px solid cyan;background:#071624;box-shadow:0 0 8px #00fcff54;object-fit:cover}
+#hud #vitals{top:2%;display:flex;align-items:center;gap:2vw;font-size:min(2.65vh,1.35vw);padding:1.1vh 1.7vw;border:1px solid #31f5fe55;border-radius:1.5vh;background:var(--glass)}
+#vitals span{display:flex;align-items:center;gap:.6vw}#vitals em{color:#ff354a;font:normal 3.5vh/1 Arial}#hud #vitals mark{position:static;width:auto;height:auto;font:900 2.5vh/1 Arial;color:#0c380c;background:#82c52d;padding:0 .55vw;border-radius:3px;box-shadow:0 2px #396f1c}#vitals strong:empty{display:none}
+#hud #pause,#hud #rail button{width:var(--side);height:var(--side);padding:0;display:grid;place-items:center;background:var(--glass);border:1px solid #54e7f299;font-size:4vh;border-radius:1.6vh}
+#hud #pause{top:2%;font-size:3.2vh}
+#rail{top:13%;right:var(--right);display:grid;gap:1vh;pointer-events:auto}
+#rail svg{width:62%;height:62%}
+#hud #pad{width:min(30vh,14vw);height:min(30vh,14vw);bottom:6%;left:calc(var(--edge) + .65vw);background:radial-gradient(#3232394d,#080a0fc2);border:1.4px solid #ffffffe0}
+#hud #pad i{width:40%;height:40%;top:30%;left:30%;margin:0;background:linear-gradient(#f8f8f8b0,#575965ed);box-shadow:0 0 11px #65f9ff88;border:1px solid #95eeff}
+#pad span{position:absolute;left:45%;width:10%;top:2%;height:96%;text-align:center;color:#71ffff;font:bold 2vh Arial;transform:rotate(var(--rot))}
+#hud #controls button,#hud #fight #fire{width:var(--round);height:var(--round);border:1.25px solid #fff9;background:radial-gradient(#121519b8,#06090ce0);font-size:0;padding:0;display:grid;place-items:center}
+#hud #fight #fire{bottom:11%;right:calc(var(--right) + 1.1vw);width:calc(1.9 * var(--round));height:calc(1.9 * var(--round));border-color:#81faff;box-shadow:0 0 11px #02ffff80}
+#hud #enter{right:calc(var(--right) + 20vw);bottom:10%}
+#hud #jump{right:calc(var(--right) + 12.5vw);bottom:7.8%}
+#hud #boost{right:calc(var(--right) + 8.6vw);bottom:33%}
+#hud #look{right:calc(var(--right) + 14vw);bottom:23%}
+#hud.drive #enter,#hud.air #enter{right:calc(var(--right) + 2vw);bottom:10%}
+#hud #controls button:before,#hud #fire:before{display:none}
+#hud #controls button svg,#hud #fire svg{width:61%;height:61%;pointer-events:none}
+#hud.air #controls button,#hud.drive #controls button{font-size:min(2.3vh,1.2vw)}
+#hud #fight #buy,#hud #fight #cycle,#hud #home{display:none}
+#belt{bottom:4.7%;left:50%;transform:translateX(-50%);display:flex;gap:.62vw;align-items:center;pointer-events:auto}
+#hud #belt button{border-radius:.9vh;padding:0;display:grid;place-items:center;background:#090b10cc;width:5.1vw;height:8vh;border:1px solid #ffffff52;color:#999}
+#hud #belt button.selected{border:2px solid #29edff;box-shadow:0 0 8px cyan;color:white}
+#hud #belt button svg{width:70%;height:78%}
+#hud #belt button.end{background:none;box-shadow:none;width:1.8vw;border:none;color:white;font-size:4vh}
+#hud #tip{bottom:15%;font-size:min(2.4vh,1.2vw);padding:4px 10px}#hud #task{bottom:23%;max-width:40vw}
+#hud #swap{top:15%;font-size:10px;right:calc(var(--right) + 5vw)}
+#hud #arrow{top:12%}
+#hud button:active{filter:brightness(1.65)}
+#hud #counter,#hud #lift{top:30%;left:50%;transform:translateX(-50%);background:#101920dc;color:#65fff8;padding:10px}
+#hud #lift{top:22%}
+#hud #take{left:25%!important}
+#atlas #surveyToggle{color:#64f8ee}
+#hud #vitals[hidden],#hud #controls button[hidden],#hud #belt[hidden]{display:none!important}
+#hud #score{max-width:17vw}
+#hud.drive #score,#hud.air #score{padding-left:1vw}
+#hud.drive #portrait,#hud.air #portrait{display:none}
+#hud #info{max-width:20vw}
+@media(max-width:740px){#hud #info,#hud #score{font-size:1.26vw}#hud #vitals{gap:1vw}#hud #tip{left:50%}}
+</style>
+<style>#vitals svg{width:3vh;height:3vh}#shop article{max-height:95vh;overflow:auto;touch-action:pan-y}#shop button{padding:1.4vh 14px;touch-action:pan-y}#atlas aside{overflow:hidden}#atlas #surveyToggle{padding:7px;background:#102738;color:#69ffef}</style><section id="atlas" hidden><canvas id="cityMap"></canvas><aside><h2>PORT HURON</h2><small id="pinInfo">Tap the map or choose a destination</small><button id="surveyToggle">Real street map</button><div id="districts"></div><button id="erase">Clear pin</button><button id="resumeMap">Back to city</button></aside></section>
 <canvas id="view"></canvas>
-<div id="shop" hidden><article><small>PORT HURON　 /　 ARCADE</small><h2>Gear locker</h2><p id="account"></p><button id="slot0"></button><button id="slot1"></button><button id="slot2"></button><button id="back">Back to streets</button></article></div>
-<div id="hud" hidden><button hidden id="meal"></button><div id="vitals"></div><div id="cross"></div><div id="task" hidden></div><button id="use" hidden></button><div id="fight"><button id="buy">B · Gear</button><button id="cycle">Q · Swap</button><button id="take">Rob</button><button id="fire">Punch</button></div><div id="info"></div><div id="score"></div><canvas id="map" aria-label="Open city map" width=300 height=300></canvas><div id="tip"></div><div id="arrow">▲</div><button id="pause">Ⅱ</button><button id="swap" hidden>G · Next car</button><button id="home">Home</button><div id="pad"><i></i></div><div id="controls"><button id="look">View</button><button id="enter">Enter</button><button id="boost">Sprint</button><button id="jump">Jump</button></div></div>
+<div id="shop" hidden><article><small>PORT HURON　 /　 ARCADE</small><h2>VOLT • Gear</h2><p id="account"></p><button id="slot0"></button><button id="slot1"></button><button id="slot2"></button><button id="slot3"></button><button id="slot4"></button><button id="back">Back to streets</button></article></div>
+<div id="hud" hidden><canvas id="portrait" width="128" height="128"></canvas><div id="rail"></div><div id="belt"></div><button id="counter" hidden>VOLT • Shop</button><button hidden id="lift"></button><button hidden id="meal"></button><div id="vitals"></div><div id="cross"></div><div id="task" hidden></div><button id="use" hidden></button><div id="fight"><button id="buy">B · Gear</button><button id="cycle">Q · Swap</button><button id="take">Rob</button><button id="fire">Punch</button></div><div id="info"></div><div id="score"></div><canvas id="map" aria-label="Open city map" width=300 height=300></canvas><div id="tip"></div><div id="arrow">▲</div><button id="pause">Ⅱ</button><button id="swap" hidden>G · Next car</button><button id="home">Home</button><div id="pad"><i></i></div><div id="controls"><button id="look">View</button><button id="enter">Enter</button><button id="boost">Sprint</button><button id="jump">Jump</button></div></div>
 <div id="dispatch" hidden><article><small id="chapter"></small><h2>Lost Frequency</h2><div id="jobs"></div><button id="dismiss">Back</button></article></div>
 <div id="dialogue" hidden><article><small id="speaker"></small><p id="line"></p><button id="continue">Continue</button></article></div>
-<div id="signal" hidden><small>MEMORY LOCK</small><div id="pattern"></div><div><button>1</button><button>2</button><button>3</button></div></div><main><img src="logo.webp" alt="Twin Bridge City Unleashed"><small>PORT HURON &nbsp; / &nbsp; LOST FREQUENCY  /  12</small><button id="board" disabled>Story &amp; jobs <span>Lost Frequency</span></button><button id="street" disabled>Night Shift <span>Downtown</span></button><button id="start" disabled>Loading Poplar…</button><button id="flight" disabled>Skyline <span>Helicopter · $400</span></button><button id="race" disabled>River Run <span>Time trial</span></button><button id="tour" disabled>Coast Run <span>Beach → Downtown</span></button><button id="toggle" disabled>Quick travel <span>17 stops</span></button><div id="spots" hidden></div><div id="settings"><button id="night">Sunset</button><button id="audio">Sound on</button><button id="weather">Clear</button><button id="quality">Graphics <span></span></button></div><p id="help">WASD move · Drag to look · E enter / exit · V camera<br>Shift sprint · Space jump / brake · R recover · Esc pause</p></main>
+<div id="signal" hidden><small>MEMORY LOCK</small><div id="pattern"></div><div><button>1</button><button>2</button><button>3</button></div></div><main><img src="logo.webp" alt="Twin Bridge City Unleashed"><small>PORT HURON &nbsp; / &nbsp; LOST FREQUENCY  /  12</small><button id="board" disabled>Story &amp; jobs <span>Lost Frequency</span></button><button id="street" disabled>Night Shift <span>Downtown</span></button><button id="start" disabled>Loading Poplar…</button><button id="flight" disabled>Skyline <span>Helicopter · $400</span></button><button id="race" disabled>River Run <span>Time trial</span></button><button id="tour" disabled>Coast Run <span>Beach → Downtown</span></button><button id="toggle" disabled>Quick travel <span>22 stops</span></button><div id="spots" hidden></div><div id="settings"><button id="night">Sunset</button><button id="audio">Sound on</button><button id="weather">Clear</button><button id="quality">Graphics <span></span></button></div><p id="help">WASD move · Drag to look · E enter / exit · V camera<br>Shift sprint · Space jump / brake · R recover · Esc pause</p></main>
 <script src="model.js"></script><script src="flight.js"></script><script src="cast.js"></script><script src="game.js"></script></body></html>

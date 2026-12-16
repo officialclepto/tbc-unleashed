@@ -1,4 +1,8 @@
-# Twin Bridge City Unleashed • Living City 14
+# Twin Bridge City Unleashed • Riverfront 15
+
+Read [ASSETS.md](ASSETS.md) first. Build 15 adds shore.js and survey.js. Keep the game map and survey coordinates separate. Reproject roads, stop lines, collision, NPC paths, markers and job coordinates together before changing the existing central districts. See bridgeTick, refresh15, inVolt and surveyChart in src.js. Retain old save IDs. Verify touch targets on real hardware, especially flight, Volt and approach controls.
+
+Run npm ci, npm run build, node stage.cjs, node verify.cjs and node tests/check.cjs. Open scenario.html in an isolated browser profile since the tests alter local saves. 74 checks passed in Chromium with simulated touch, including 11 samples along the shop entrance. Test actual driving and sustained performance separately. Build 15 uses the unchanged unsigned iOS shell from Build 12 with a replaced web payload. Older notes follow.
  
 Build 14 adds city.js, a larger west and south road network, three interiors, the full map, 12 jobs and six story steps. Preserve storyOrder and save IDs. Review PLAY.md. Check camera clipping, draw calls on real phones and district placement against additional local photos. Tests simulate objectives and do not drive full routes. Treat older sections below as historical.
 

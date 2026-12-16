@@ -77,5 +77,21 @@ window.check10=()=>{
  $('#continue').click()
  }
  ok(chapter===6,'story complete')
- return tests
+ clearHeat(); travel(17);drive=false;p.set(-268,0,221);bank=3000;owned=gear=0
+ shop();$('#slot1').click();ok(bank===3000&&gear===0&&marker[1]===-268,'outdoor gear directs to Volt')
+ for(let z=221;z>210;z--)ok(!blocked(-268,z,.4),'Volt entrance '+z)
+ p.z=212;shop();$('#slot4').click();ok(gear===0&&bank===3000,'tier lock');closeShop()
+ for(let i=1;i<=4;i++){shop();$('#slot'+i).click();ok(owned===i&&gear===i,'Volt purchase '+i)}
+ ok(bank===650,'shop balance')
+ for(let q of [...traffic,...patrol])q.o.position.z=510
+ for(let i of [4,18,19]){
+ travel(i);let x=car.position.x
+ bridgeTick(.01);ok(!$('#lift').hidden&&!blocked(x,384,1),'approach '+x)
+ $('#lift').click();traffic[0].o.position.set(x,0,384);bridgeTick(.25)
+ ok(!blocked(x,384,1),'occupied deck stays level '+x)
+ traffic[0].o.position.z=510;bridgeTick(.5);ok(blocked(x,384,1),'opening '+x)
+ time+=12;bridgeTick(1);ok(!blocked(x,384,1),'reopen '+x)
+ }
+ showChart();$('#surveyToggle').click();ok(surveyMode,'street overlay');$('#resumeMap').click()
+ owned=2;gear=0;saveGame();return tests
 }

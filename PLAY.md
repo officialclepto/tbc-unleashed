@@ -1,4 +1,16 @@
-# Twin Bridge City Unleashed • Living City 14
+# Twin Bridge City Unleashed • Riverfront 15
+
+## Riverfront controls
+
+Tap the radar or the phone icon to open the map. Real street map shows survey geometry. Switch back to place a waypoint. Pause → Quick travel moves you immediately and cancels a current job.
+
+The bag opens the locker. The car icon locates your ride or changes the parked car at the home garage. The speaker toggles audio. The large action button uses the selected slot. The eye switches cameras. Use the car button beside the jump button to enter a vehicle.
+
+Try Night Shift → Pause → Quick travel → Volt Armory. Exit the car and walk between the turquoise posts. Tap VOLT or press B. Unlock Neon pulse, Nova burst, Star flare and Orbit in sequence for $150, $400, $700 and $1,100 in game cash. A locked slot outside points to the shop. Use View for tight interiors.
+
+In free roam stop short of the bridge at Military, 7th / Erie or 10th. Tap Lift bridge while the deck is clear. Traffic can delay opening. The bridge returns automatically, or tap again to lower it. Try Dove Street for the southern extension.
+
+See [the field list](ASSETS.md) for the device test and map limitations.
 
 ## Living City 14
 
@@ -8,7 +20,7 @@ Try Quick travel → Bridge walk. Walk west to the coach, south to the hotel or 
 
 Finish the first three story jobs to unlock The sleeper car, Extra innings and Home frequency. Late lunch is available immediately. Scroll the jobs list for the new entries. Travel cancels the current job. Use View inside buildings if the camera clips.
 
-Street and landmark positions are compressed interpretations. The added road network is fictionalized. The iPhone package uses the same unsigned native shell as Build 12 with the Build 14 web payload, verified against the project. Sign before installing.
+Street and landmark positions are compressed interpretations. The added road network is fictionalized. The iPhone package uses the same unsigned native shell as Build 12 with the Build 15 web payload, verified against the project. Sign before installing.
 
 Download the main ZIP, extract it fully, then open index.html in Chrome. Keep all game files together. The map compresses Port Huron into a playable route. The buildings are artistic approximations.
 

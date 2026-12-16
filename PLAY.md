@@ -1,4 +1,14 @@
-# Twin Bridge City Unleashed • West Side 13
+# Twin Bridge City Unleashed • Living City 14
+
+## Living City 14
+
+Tap the circular radar or press M to pause and open the city map. Tap a destination or a point, then Back to city. The arrow shows a bearing, so use the bridges to cross the river. Active jobs take priority. Clear pin removes your marker.
+
+Try Quick travel → Bridge walk. Walk west to the coach, south to the hotel or east onto the riverwalk. Ball field takes you to Pine Grove Park. At 24th Street, try the front opening of either restaurant on foot. When injured and off mission, tap the meal button for 35 HP at $15. South Park has a third shop and a basketball court.
+
+Finish the first three story jobs to unlock The sleeper car, Extra innings and Home frequency. Late lunch is available immediately. Scroll the jobs list for the new entries. Travel cancels the current job. Use View inside buildings if the camera clips.
+
+Street and landmark positions are compressed interpretations. The added road network is fictionalized. The iPhone package uses the same unsigned native shell as Build 12 with the Build 14 web payload, verified against the project. Sign before installing.
 
 Download the main ZIP, extract it fully, then open index.html in Chrome. Keep all game files together. The map compresses Port Huron into a playable route. The buildings are artistic approximations.
 

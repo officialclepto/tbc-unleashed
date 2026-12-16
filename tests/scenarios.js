@@ -56,5 +56,26 @@ window.check10=()=>{
  time+=5;processReports();ok(alertLevel===1,'reported incident')
  clearHeat();ok(rig.getObjectByName('mixamorigRightHand')&&rig.getObjectByName('mixamorigLeftArm'),'avatar hand and arm bindings')
  ok(westRoads.every(path=>path.every(([x,z])=>!blocked(x,z,2.3))),'west street endpoints')
+ // Living City chapter and neighborhood checks
+ ok(!blocked(-475,384,2.3)&&blocked(-435,384,2.3),'24th bridge and channel')
+ ok(diners.every(([x,z])=>Array.from({length:15},(_,i)=>!blocked(x,z+i,.31)).every(Boolean)),'all three shop doors clear')
+ travel(13);drive=false;p.set(-512,0,214);life=42;service(p)
+ let costBefore=bank;$('#meal').click()
+ ok(life===77&&bank===costBefore-15,'counter purchase')
+ showChart();$('#districts').children[13].click()
+ ok(!active&&marker[0]==='24th Street'&&!atlas.hidden,'chart pause and waypoint')
+ $('#resumeMap').click();ok(active&&atlas.hidden,'return from chart')
+ chapter=2;chooseJob(8);ok(!job,'second chapter gated')
+ chapter=3
+ for(let i of [8,9,10,11]){
+ chooseJob(i);$('#continue').click()
+ for(let [x,z,title,op] of jobs[i].steps){
+ drive=!op;here().set(x,0,z);mission(.03,here());if(op)useGoal()
+ if(code.length){time+=4;for(let n of [...code])pressSignal(n)}
+ }
+ ok(!job&&(completed&(1<<i)),jobs[i].title)
+ $('#continue').click()
+ }
+ ok(chapter===6,'story complete')
  return tests
 }

@@ -4,7 +4,7 @@ Build 13 adds the Scott Street neighborhood and Porch tapes at job index 7. Keep
 
 ## Paste this into Claude
 
-Continue Twin Bridge City Unleashed from main at https://github.com/officialclepto/tbc-unleashed. Read CLAUDE.md and PLAY.md, check git status and compare HEAD with gameplay commit 8ed3614. Keep the existing offline Three.js / Capacitor game. Start with a regression run, then make one substantial build 14. Follow the final radio message with a playable chapter two, add checkpoint resume and a district route map, improve crowd variety and profile mobile frame times. Preserve existing saves, missions, touch controls and flight. Rebuild game.js and test before bumping VERSION once. Push to this repo only, verify both Actions artifacts and report exact failures, device limitations and beginner test steps. Keep replies short.
+Continue Twin Bridge City Unleashed from main at https://github.com/officialclepto/tbc-unleashed. Read CLAUDE.md and PLAY.md, check git status and compare HEAD with gameplay commit 47a7fbc. Keep the existing offline Three.js / Capacitor game. Start with a regression run, then make one substantial build 14. Follow the final radio message with a playable chapter two, add checkpoint resume and a district route map, improve crowd variety and profile mobile frame times. Preserve existing saves, missions, touch controls and flight. Rebuild game.js and test before bumping VERSION once. Push to this repo only, verify both Actions artifacts and report exact failures, device limitations and beginner test steps. Keep replies short.
 
 ## Build 12 handoff
 
@@ -34,7 +34,7 @@ Use Node 22. Run each command from the repository root.
     node stage.cjs
     node tests/check.cjs
 
-Open scenario.html in a fresh browser tab with WebGL2. Look for 31 PASS lines. The scenarios run on an isolated page and change runtime state. Do not use that page for playing. Open index.html for regular gameplay. Test touch in landscape and keyboard plus mouse separately. For Wi-Fi testing on Windows use Phone-Test.cmd on a trusted local network with Python 3. Close it afterward.
+Open scenario.html in a fresh browser tab with WebGL2. Look for 32 PASS lines. The scenarios run on an isolated page and change runtime state. Do not use that page for playing. Open index.html for regular gameplay. Test touch in landscape and keyboard plus mouse separately. For Wi-Fi testing on Windows use Phone-Test.cmd on a trusted local network with Python 3. Close it afterward.
 
 Commit src.js, regenerated game.js, UI and relevant changes. Bump VERSION once per complete mobile batch. Check .github/workflows/mobile.yml before pushing. The independent iOS fallback workflow can also be started manually. Download artifacts for the intended commit. Android is a debug APK and the IPA requires local signing. Avoid uninstalling an older build without preserving saves. Debug keys may differ across runners.
 

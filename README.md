@@ -74,3 +74,9 @@ For mobile projects install Node 22 and use npm ci, npm run build, node stage.cj
 then npx cap sync android or npx cap sync ios (on Mac with Xcode and CocoaPods).
 Build the debug APK using the manual Actions workflow or Android Studio.
 Use the included web files for immediate play. See Night-Shift-Guide.pdf.
+
+## Living City on a simulated touch display
+
+![Poplar controls](screens/start.jpg)
+
+![City map](screens/map.jpg)

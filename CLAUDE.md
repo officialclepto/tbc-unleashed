@@ -6,7 +6,7 @@ Build 13 adds the Scott Street neighborhood and Porch tapes at job index 7. Keep
 
 ## Paste this into Claude
 
-Continue Twin Bridge City Unleashed from main at https://github.com/officialclepto/tbc-unleashed. Read CLAUDE.md and PLAY.md, check git status and compare HEAD with gameplay commit 47a7fbc. Keep the existing offline Three.js / Capacitor game. Start with a regression run, then make one substantial build 15. Follow the final radio message with a playable chapter two, add checkpoint resume and a district route map, improve crowd variety and profile mobile frame times. Preserve existing saves, missions, touch controls and flight. Rebuild game.js and test before bumping VERSION once. Push to this repo only, verify both Actions artifacts and report exact failures, device limitations and beginner test steps. Keep replies short.
+Continue Twin Bridge City Unleashed from main at https://github.com/officialclepto/tbc-unleashed. Read CLAUDE.md and PLAY.md, check git status and compare HEAD with gameplay commit 78c6763. Keep the existing offline Three.js / Capacitor game. Start with a regression run, then make one substantial build 15. Continue from Home frequency with chapter three, add checkpoint resume and a district route map, improve crowd variety and profile mobile frame times. Preserve existing saves, missions, touch controls and flight. Rebuild game.js and test before bumping VERSION once. Push to this repo only, verify both Actions artifacts and report exact failures, device limitations and beginner test steps. Keep replies short.
 
 ## Build 12 handoff
 

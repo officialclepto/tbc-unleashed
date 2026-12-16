@@ -40,5 +40,21 @@ window.check10=()=>{
  ok(!job&&chapter===1&&bank===beforePay+350,'chapter completion')
  $('#continue').click();chooseJob(1);$('#continue').click();step=1;drive=false;player.position.set(-124,0,687);useGoal();time+=3;for(let n of [...code])pressSignal(n);ok(step===2&&!code.length,'signal lock')
  chooseJob(3);$('#continue').click();mission(106,here());ok(!job,'timer expires')
+ $('#continue').click();clearHeat();travel(8);action('KeyE')
+ for(let i=0;i<105;i++)airTick(.05,0,0,false,false)
+ for(let i=0;i<85&&flying;i++)airTick(.05,0,0,false,true)
+ ok(!flying&&gap(player.position,heli.position)<7,'land and disembark')
+ action('KeyE');ok(lift,'reboard after touchdown');park()
+ ok(!landingClear(40,20),'water landing blocked')
+ ok(Math.abs(delta(pi,pi))<1e-8,'no turn after reaching target yaw')
+ let sedan=traffic[12].o.position
+ ok(nearVehicle(sedan.x,sedan.z+2),'parked bumper collision')
+ travel(12);drive=false;p.set(-545,0,-130);incident()
+ ok(!reportDue&&!alertLevel,'unseen incident')
+ npc.o.position.copy(p);npc.ready=0;incident()
+ ok(reportDue>time&&!alertLevel,'delayed witness call')
+ time+=5;processReports();ok(alertLevel===1,'reported incident')
+ clearHeat();ok(rig.getObjectByName('mixamorigRightHand')&&rig.getObjectByName('mixamorigLeftArm'),'avatar hand and arm bindings')
+ ok(westRoads.every(path=>path.every(([x,z])=>!blocked(x,z,2.3))),'west street endpoints')
  return tests
 }

@@ -1,6 +1,6 @@
-# Twin Bridge City Unleashed • Lost Frequency 12
+# Twin Bridge City Unleashed • West Side 13
 
-Start with **Story & jobs → Dead air**. See [player guide](PLAY.md), [developer handoff](CLAUDE.md) and [phone builds](https://github.com/officialclepto/tbc-unleashed/actions/runs/49453061504).
+Start with **Story & jobs → Dead air**. See [player guide](PLAY.md), [developer handoff](CLAUDE.md) and [phone builds](https://github.com/officialclepto/tbc-unleashed/releases/latest).
 
 
 ## Play on Windows

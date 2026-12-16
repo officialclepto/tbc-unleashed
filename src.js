@@ -279,6 +279,7 @@ for(let j=0;j<90;j++)if(j>51&&j<86&&abs(-460+j*11.5-242)>50&&abs(-460+j*11.5-475
 // Break up the horizon, with an industrial shoreline opposite downtown.
 box(231,-.24,65,119,.68,1000,grass)
 function bankEdge(z){
+ if(z>=-310&&z<=122)return -594
  if(z< -400)return -119
  if(z<=145)return -182-105*sin(pi*(z+400)/545)
  return z<=530?-219-14*sin((z-145)*pi/385):z<780?-216:-164
@@ -378,11 +379,24 @@ async function aviation(){
  body.traverse(o=>{if(/Rotor/i.test(o.name)){rotors.push(o)}})
  park()
 }
+function landingClear(x,z){
+ return !blocked(x,z,5.9)&&![car,...traffic.map(t=>t.o),...patrol.map(t=>t.o)].some(o=>hypot(x-o.position.x,z-o.position.z)<8)
+}
 function airTick(dt,a,f,fast,brake){
+ if(lift&&brake)lift=false
  if(lift){heli.position.y=min(52,heli.position.y+dt*11);lift=heli.position.y<52;f=a=0}
  angle+=a*dt*1.55
- let p=heli.position;p.x=clamp(p.x+sin(angle)*f*39*dt,-277,151);p.z=clamp(p.z-cos(angle)*f*39*dt,-526,812);p.y=clamp(p.y+(Number(!!fast)-Number(!!brake))*17*dt,lift?2:49,100)
- heli.rotation.set(-f*.1,-angle,-a*.24,'YXZ');for(let o of rotors)o.rotateY(25*dt)
+ let p=heli.position,prevX=p.x,prevZ=p.z;p.x=clamp(p.x+sin(angle)*f*39*dt,-590,151);p.z=clamp(p.z-cos(angle)*f*39*dt,-526,812);let safe=landingClear(p.x,p.z)
+ let next=p.y+(Number(!!fast)-Number(!!brake))*17*dt
+ if(!safe&&p.y<25){p.x=prevX;p.z=prevZ;safe=landingClear(p.x,p.z)}
+ p.y=clamp(next,safe?2.34:25,100)
+ if(brake&&safe&&p.y<=2.35){
+ flying=lift=false;heli.rotation.set(0,-angle,0);drive=false;clear()
+ player.position.set(p.x+5.5,0,p.z);player.visible=true;vy=0
+ hoops.forEach(m=>m.visible=false);$('#look').hidden=false
+ tell('Landed  /  Fly to board again');return
+ }
+  heli.rotation.set(-f*.1,-angle,-a*.24,'YXZ');for(let o of rotors)o.rotateY(25*dt)
  player.visible=false;car.visible=true;heli.visible=true;lantern.rotation.y=time
  cam.position.set(p.x-18*sin(angle),p.y+5,p.z+18*cos(angle));cam.lookAt(p.x+14*sin(angle),p.y-1,p.z-14*cos(angle));sky.position.copy(cam.position)
  let dest=hoops[leg]?.position
@@ -392,7 +406,7 @@ function airTick(dt,a,f,fast,brake){
  $('#enter').textContent=lift?'Lifting':'Bail out';$('#boost').textContent='Climb';$('#jump').textContent='Descend'
  $('#info').innerHTML=(leg<0?'<b>FREE FLIGHT</b><br>':'<b>SKYLINE   /   '+leg+' of 7</b><br>')+Math.round(p.y)+' m altitude'
  $('#score').textContent='$'+bank
- $('#tip').textContent=lift?'Taking off':leg<0?'Free flight  /  E to parachute':dest?'Gate '+Math.round(p.distanceTo(dest))+' m  ·  Target altitude 60 m':'+$400  •  E to parachute'
+ $('#tip').textContent=lift?'Taking off':!safe?'Move over open ground to land':leg<0?'Hold Descend to land  /  E to parachute':dest?'Gate '+Math.round(p.distanceTo(dest))+' m  ·  Target altitude 60 m':'+$400  •  E to parachute'
  $('#arrow').hidden=!dest;if(dest)$('#arrow').style.transform='rotate('+delta(Math.atan2(dest.x-p.x,p.z-dest.z)-angle)+'rad)'
  map(p);compass(p);r.render(scene,cam)
 }
@@ -401,6 +415,19 @@ function airTick(dt,a,f,fast,brake){
 const padX=-192,padZ=-122
 const loop=[[-102,-40],[-164,-40],[-211,-57],[-248,-98],[-259,-163],[-242,-222],[-205,-272],[-156,-292],[-101,-292],[-101,-102],[-169,-102],[-199,-84],[-211,-57],[-207,2],[-180,61],[-134,101],[-101,101]]
 const roads=[loop,[[-164,-40],[-164,-180],[-205,-272]],[[-259,-163],[-164,-163],[-101,-163]],[[-180,61],[-197,136],[-197,252],[-197,346],[-197,422],[-197,490]],[[-197,346],[-101,346]],[[-197,422],[-101,422]]]
+// Edison UTM study, compressed west grid. Local road envelopes in metres relative to 383000 / 4762000.
+const westPoint=(x,y)=>[-594+x*.68,-310+(y-350)*.39]
+const spines=[[80,46],[161,186],[241,275],[325,312],[429,409]]
+const westRoads=spines.map(([a,b])=>[westPoint(a,383),westPoint(b,1420)])
+const crosses=[['HARKER',421],['MANSFIELD',546],['SCOTT',678],['LYON',809],['McPHERSON',939],['WHIPPLE',1072],['THOMAS',1193],['SEDGWICK',1316]]
+for(let [name,y] of crosses){
+ let [x,z]=westPoint(40,y)
+ westRoads.push([[x,z],westPoint(449,y-8)])
+ label(-454,3.9,z+8,name+' ST',7)
+ box(-454,1.8,z+8,.18,3.6,.18,steel)
+}
+westRoads.push([[-289,-183],[-259,-163]],[[-289,64],[-235,61],[-180,61]])
+roads.push(...westRoads)
 for(let path of roads)for(let i=1;i<path.length;i++){
  let [x,z]=path[i-1],[X,Z]=path[i],n=Math.ceil(hypot(X-x,Z-z)/6)
  strip(x,z,X,Z,14,.015,roadMat)
@@ -410,6 +437,15 @@ for(let path of roads)for(let i=1;i<path.length;i++){
  strip(u,w,u+(X-x)*.43/n,w+(Z-z)*.43/n,.15,.048,0xffc557)
  if(j%4===1)lamp(u+(Z-z)*8.7/n/6,w-(X-x)*8.7/n/6)
  }}
+for(let j=0;j<7;j++)for(let i=0;i<4;i++){
+ let z=westPoint(0,crosses[j][1])[1]+21
+ let x=[-518,-456,-393,-341][i]
+ bungalow(x,z,[0xb66a4d,0x73908c,0xcfb383,0x858ba3,0xab615b][(j*3+i)%5])
+ box(x,.009,z+14,1.7,.025,16,cream)
+ tree(x-10,z+4)
+ box(x,1,z-8,21,1.9,.2,cedar)
+}
+for(let [x,title] of [[-552,'10TH AVE'],[-476,'POPLAR'],[-418,'ELK'],[-377,'STONE'],[-308,'WILLOW']])label(x,5,-175,title,8)
 for(let s of [-1,1]){
  box(-197+s*7.5,.8,384,.34,1,49,steel)
  for(let z=360;z<=408;z+=6)box(-197+s*7.5,1,z,.48,2,.48,cream)
@@ -443,7 +479,7 @@ function launch(){
  clear();flying=lift=true;leg=-1;angle=0;pitch=.16;first=false
 }
 function leap(){
- if(lift)return
+ if(lift||heli.position.y<8)return
  falling=true;flying=false;canopy=false;deploy=fallTime=0;clear()
  player.position.copy(heli.position);player.visible=true;shade.visible=false;hoops.forEach(m=>m.visible=false)
 }
@@ -464,7 +500,7 @@ function drop(dt,a,f){
  let found=false
  for(let radius=0;radius<350&&!found;radius+=2)for(let j=0;j<48;j++){
  let x=p.x+sin(j*pi/24)*radius,z=p.z+cos(j*pi/24)*radius
- if(!blocked(x,z,1)&&hypot(x-car.position.x,z-car.position.z)>3&&hypot(x-padX,z-padZ)>6){p.set(x,0,z);found=true;break}}
+ if(!blocked(x,z,1)&&hypot(x-car.position.x,z-car.position.z)>3&&hypot(x-heli.position.x,z-heli.position.z)>6){p.set(x,0,z);found=true;break}}
  player.rotation.set(0,pi-angle,0);pitch=.13;vy=0;park();tell('Touchdown  /  Helicopter returned to base')
  }
  r.render(scene,cam)
@@ -538,7 +574,7 @@ function clearJob(){
  job=null;jobId=-1;step=0;beacon.visible=false;$('#task').hidden=$('#use').hidden=signal.hidden=true;code=[]
 }
 function openBoard(){
- if(alertLevel)return
+ if(alertLevel||reportDue)return
  jobPanel.hidden=false;$('#jobs').replaceChildren()
  jobs.forEach((j,i)=>{
  let b=document.createElement('button');b.disabled=i<3&&i>chapter
@@ -549,7 +585,7 @@ function openBoard(){
  $('#chapter').textContent='CHAPTER ONE    /    '+chapter+' OF 3'
 }
 function chooseJob(i){
- if(alertLevel||i<3&&i>chapter)return
+ if(alertLevel||reportDue||i<3&&i>chapter)return
  let j=jobs[i];travel(j.start);job=j;jobId=i;step=0;remaining=j.limit||0
  if(i===0){drive=false;player.position.set(-57,0,286);car.position.set(-54,0,288);angle=0;pitch=.1}
  jobPanel.hidden=true
@@ -638,12 +674,13 @@ $('#swap').onclick=()=>action('KeyG')
 $('#home').onclick=()=>action('KeyH')
 
 const crowd=[],traffic=[]
-for(let i=0;i<51;i++){
+for(let i=0;i<59;i++){
  let o=person(i),z=i<6?183:i<16?300:i<26?480:i<30?79:i<34?241:i<36?479:i<39?-429:-125
  scene.add(o);contact(o,1,1.12)
  if(i>=42)z=[582,632,690,772][i%4]
  o.position.set(i<6?9:i<26?-50+(i%2?8.7:-8.7):i<30?-95+(i%2?1:-1):i<36?-150-(i%2?9:0):i<39?-42:-181,0,z)
  if(i>=42)o.position.x=[-98,-121,-44,-116][i%4]+(i%3-1)*6
+ if(i>=51){z=[-253,-203,-151,-99,-47,6,58,103][i-51];o.position.set(-485+(i%3)*80,0,z)}
  crowd.push({o,z,i,hp:100,ready:0,civilian:true,phase:i*1.76,curb:o.position.x,pauseAt:time+3+(i*7)%22,wait:0,offset:0})
 }
 function populateCars(){
@@ -664,8 +701,8 @@ function populateCars(){
  }}
 let tour=-1,night=false,sound,osc,volume
 const stops=[...line.slice().reverse().filter((_,i)=>i%6===0),[0,-106],[0,-42],[0,21],[0,101],[0,173],[0,251],[-50,252],[-50,304],[-50,381],[-50,460],[-50,524]]
-const places=[['Lighthouse Beach',-7.55,-394,0],['Edison Parkway',0,27,0],['Pine Grove Park',0,144,pi],['Huron Avenue',-50,259,pi],['Military Street Bridge',-50,338,pi],['South bank',-50,509,0],['River Medical',-166,252,0],['County Jail',-166,490,0],['Blue Water Airfield',-192,-109,0],['West Loop',-259,-163,0],['South Works',-50,575,pi],['Quay FM',-53,697,0]]
-function travel(i,run=false){if(alertLevel)return;$('#spots').hidden=true;
+const places=[['Lighthouse Beach',-7.55,-394,0],['Edison Parkway',0,27,0],['Pine Grove Park',0,144,pi],['Huron Avenue',-50,259,pi],['Military Street Bridge',-50,338,pi],['South bank',-50,509,0],['River Medical',-166,252,0],['County Jail',-166,490,0],['Blue Water Airfield',-192,-109,0],['West Loop',-259,-163,0],['South Works',-50,575,pi],['Quay FM',-53,697,0],['Scott Street',-445,-184,pi/2]]
+function travel(i,run=false){if(alertLevel||reportDue)return;$('#spots').hidden=true;
  mode=false;reset();clear();paused=false;active=true;$('main').hidden=true;$('#hud').hidden=false
  let [,x,z,h]=places[i];drive=true;car.position.set(x,0,z);heading=angle=h;car.rotation.y=-h;pitch=i===0?-.063:.105
  if(i===8){drive=false;player.position.set(padX,0,padZ+6);player.rotation.y=pi;car.position.set(-181,0,-110)}
@@ -736,8 +773,8 @@ function updateTown(p,dt){
  let idle=npc.wait>time&&!danger
  let t=npc.phase+=idle?0:dt*(danger?.128:i<6?.041:.052)
  let length=i<26?31:i<30?15:7
- if(i>=30){o.position.x=npc.curb+sin(t)*length;o.rotation.y+=delta(cos(t)>0?pi/2:-pi/2,o.rotation.y)*min(1,dt*6)}
- else{o.position.z=z+sin(t)*length;o.rotation.y+=delta(cos(t)>0?0:pi,o.rotation.y)*min(1,dt*6)}
+ if(i>=30){o.position.x=npc.curb+sin(t)*length;if(!idle)o.rotation.y+=delta(cos(t)>0?pi/2:-pi/2,o.rotation.y)*min(1,dt*6)}
+ else{o.position.z=z+sin(t)*length;if(!idle)o.rotation.y+=delta(cos(t)>0?0:pi,o.rotation.y)*min(1,dt*6)}
  if(i<30){
  let side=i<6?-1:i<26?(i%2?1:-1):1
  npc.offset+=((danger?1.28:0)-npc.offset)*min(1,dt*6)
@@ -755,7 +792,7 @@ function updateTown(p,dt){
  let hazard=u=>abs(u.x-x)<1.94&&(u.z-z)*s>0&&(u.z-z)*s<8.4
  let wait=hazard(p)||hazard(car.position)||patrol.some(q=>hazard(q.o.position))||traffic.some(q=>q!==t&&!q.parked&&hazard(q.o.position))
  t.speed=clamp(t.speed+(wait?-19:4)*dt,0,8+i%3)
- t.dist=(t.dist+dt*t.speed)%span;t.rear.color.set(wait?0xff2727:0x94172b)
+ t.dist=(t.dist+dt*(wait?0:t.speed))%span;t.rear.color.set(wait?0xff2727:0x94172b)
  o.position.set(x,0,z)
  if(o.visible)for(let axle of axles)axle.rotation.z+=t.speed*dt/.39
  }
@@ -857,24 +894,30 @@ function dent(force){
  if(time<crashAt||force<3)return
  cue("bump");crashAt=time+.65;integrity=max(0,integrity-Math.round(force*1.65));tell('Impact  /  '+integrity+'% condition',1)
 }
+function nearVehicle(x,z,extra=.3){
+ return [...traffic,...patrol].some(({o})=>{
+ let u=x-o.position.x,w=z-o.position.z,a=-o.rotation.y
+ return abs(u*cos(a)+w*sin(a))<1.05+extra&&abs(w*cos(a)-u*sin(a))<2.44+extra
+ })
+}
 function contacts(p){
  for(let r of [...crowd,...rivals,...officers,...patrol.filter(c=>c.foot.visible).map(c=>({o:c.foot}))]){
  let u=r.o.position
  if(!r.o.visible||time<r.ready||p.y>1.25)continue
  let dx=u.x-p.x,dz=u.z-p.z,d=hypot(dx,dz)
  if(!drive){
- if(d<.78){let x=u.x-(d?dx/d:1)*.79,z=u.z-(d?dz/d:0)*.79;if(!blocked(x,z,.28))p.set(x,p.y,z)}
+ if(d<.78){let x=u.x-(d?dx/d:1)*.79,z=u.z-(d?dz/d:0)*.79;if(!blocked(x,z,.28)&&!nearVehicle(x,z))p.set(x,p.y,z)}
  continue}
  let side=dx*cos(heading)+dz*sin(heading),along=dx*sin(heading)-dz*cos(heading)
  if(abs(side)>1.39||abs(along)>2.73)continue
  let impact=abs(v)
  if(impact>3&&r.hp!=null){
- r.ready=time+9;r.o.rotation.z=1.52;r.o.position.y=.26;r.angry=0;v*=.67;dent(impact*.5);if(!alertLevel&&!mode&&tour<0)raise(1);tell('Pedestrian collision')
+ r.ready=time+9;r.o.rotation.z=1.52;r.o.position.y=.26;r.angry=0;v*=.67;dent(impact*.5);if(!alertLevel&&!mode&&tour<0)incident();tell('Pedestrian collision')
  }else{p.x-=sin(heading)*Math.sign(along||1)*(2.75-abs(along));p.z+=cos(heading)*Math.sign(along||1)*(2.75-abs(along));v=0}
  }
 }
 function street(){
- if(alertLevel)return
+ if(alertLevel||reportDue)return
  travel(3);drive=false;car.position.set(-54,0,288);player.position.set(-57,0,286);angle=0;pitch=.09;player.rotation.y=pi
  tell('B  •  Gear    /    Gold diamond  •  Store',3)
 }
@@ -894,7 +937,19 @@ $('#back').onclick=closeShop;$('#street').onclick=street
 for(let [id,key] of [['buy','KeyB'],['fire','KeyF'],['take','KeyT'],['cycle','KeyQ']]){
  let el=$id(id);el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);keys[key]=true;action(key)};el.onlostpointercapture=()=>keys[key]=false
 }
+let reportDue=0
+function processReports(){if(reportDue&&time>=reportDue)raise(1)}
+function incident(){
+ if(alertLevel)return
+ let p=here()
+ const sees=(o,r)=>gap(o.position,p)<r&&!obstruct(o.position,p)
+ if(officers.some(q=>sees(q.o,25))||patrol.some(c=>sees(c.foot.visible?c.foot:c.o,24))){raise(1);return}
+ if(!reportDue&&crowd.some(q=>time>=q.ready&&sees(q.o,17))){
+ reportDue=time+4;tell('Witness calling  /  ID reported',3)
+ }
+}
 function raise(n){
+ reportDue=0
  let p=here()
  if(!alertLevel)patrol.sort((a,b)=>gap(a.o.position,p)-gap(b.o.position,p))
  alertLevel=min(3,alertLevel+n);escapeTime=0
@@ -905,6 +960,7 @@ function obstruct(a,b){
  return false
 }
 function clearHeat(){
+ reportDue=0
  alertLevel=pin=escapeTime=unpaid=opening=0;trail=[];patrol.forEach(c=>{c.speed=c.stop=0;c.path=[]})
 }
 function recover(kind){
@@ -984,10 +1040,12 @@ function targetNPC(){
  }
  return best
 }
+let combo=0,lastSwing=-5
 function attack(){
  if(!active||drive||mode||tour>=0||time<hitAt||time<freeze)return
+ if(!gear){combo=time-lastSwing<.85?(combo+1)%4:0;lastSwing=time}
  let r=targetNPC(),p=player.position
- cue(gear?"pulse":"bump");if(r)confirmAt=time+.16;hitAt=time+[.39,.32,.56][gear];flashAt=time+.24
+ cue(gear?"pulse":"bump");if(r)confirmAt=time+.16;hitAt=time+[combo===3?.53:.305,.32,.56][gear];flashAt=time+.24
  if(!gear&&!r){tell('Move closer and face an NPC',.6);return}
  player.rotation.y=pi-angle
  if(gear){
@@ -999,11 +1057,11 @@ function attack(){
  }
  if(r){
  r.hp-=[27,38,75][gear];r.angry=time+10;r.stun=time+.24
- if(!alertLevel)raise(1)
+ if(!alertLevel)incident()
  if(r.civilian){if(r.hp<=0){r.ready=time+12;r.o.rotation.z=1.52;r.o.position.y=.25}tell('Civilian hit');return}
  if(r.hp<=0){r.o.visible=false;r.ready=time+22;r.angry=0;bank+=35;saveGame();tell('Rival down  +$35')}
  else tell('Rival  /  '+r.hp+' HP',.55)
- }else if(gear&&!alertLevel)raise(1)
+ }else if(gear&&!alertLevel)incident()
 }
 function encounters(dt,p){
  const free=!mode&&tour<0
@@ -1050,7 +1108,7 @@ function start(trial){if(alertLevel&&trial)return;if(fleet.length<4)return;$('#s
 $('#start').onclick=()=>start(false);$('#race').onclick=()=>start(true);$('#pause').onclick=pause
 if(touch)$('#help').textContent='Left thumb to move · Drag right to look · Landscape recommended'
 function blocked(x,z,radius){return x< bankEdge(z)+radius||x>11.9-radius||z< -532+radius||z>818-radius||(z>360-radius&&z<408+radius&&abs(x+50)>8-radius&&abs(x+197)>6.9-radius)||walls.some(([a,b,w,d])=>abs(x-a)<w+radius&&abs(z-b)<d+radius)}
-$('#flight').onclick=()=>{if(alertLevel)return;travel(2);drive=false;flying=true;leg=0;angle=0;heli.position.set(32,60,262)}
+$('#flight').onclick=()=>{if(alertLevel||reportDue)return;travel(2);drive=false;flying=true;leg=0;angle=0;heli.position.set(32,60,262)}
 function action(k){
  if(!jobPanel.hidden){if(k==='Escape')jobPanel.hidden=true;return}
  if(!$('#dialogue').hidden){if(k==='Enter')$('#continue').click();return}
@@ -1076,7 +1134,7 @@ function action(k){
  if(k==='Space'&&!drive&&player.position.y<=.15)vy=5
  if(k==='KeyE'){
  if(!drive&&player.position.distanceTo(car.position)<3.8){drive=true;angle=heading;pitch=.16;vy=0}
- else if(drive&&abs(v)<.8)for(let s of [-1,1]){let x=car.position.x+s*2*cos(heading),z=car.position.z+s*2*sin(heading);if(!blocked(x,z,.35)){player.position.set(x,0,z);drive=false;v=0;break}}
+ else if(drive&&abs(v)<.8)for(let s of [-1,1]){let x=car.position.x+s*2*cos(heading),z=car.position.z+s*2*sin(heading);if(!blocked(x,z,.35)&&!nearVehicle(x,z)){player.position.set(x,0,z);drive=false;v=0;break}}
  }}
 onkeydown=e=>{if(!e.repeat)action(e.code);keys[e.code]=true;if(e.code==='Space')e.preventDefault()};onkeyup=e=>keys[e.code]=false;onblur=pause
 for(let [q,k] of [['#enter','KeyE'],['#look','KeyV'],['#boost','ShiftLeft'],['#jump','Space']]){
@@ -1088,12 +1146,12 @@ let screen=$('#view')
 screen.onpointerdown=e=>{screen.setPointerCapture(e.pointerId);pointer=e}
 screen.onpointermove=e=>{if(pointer&&pointer.pointerId===e.pointerId){angle-=(e.clientX-pointer.clientX)*.005;pitch=clamp(pitch+(e.clientY-pointer.clientY)*.004,-.34,.7);pointer=e}}
 screen.onlostpointercapture=()=>pointer=null
-function delta(a){return Math.atan2(sin(a),cos(a))}
+function delta(a,b=0){return Math.atan2(sin(a-b),cos(a-b))}
 const radar=$('#map').getContext('2d')
 function map(p){
  let c=radar;c.fillStyle='#112938';c.fillRect(0,0,300,300);c.save();c.translate(150-p.x*1.5,150-p.z*1.5);c.scale(1.5,1.5);c.fillStyle='#1b586c';c.fillRect(13,-230,260,500);c.fillStyle='#5b7280'
  for(let road of [...roads,...avenues]){c.beginPath();for(let [x,z] of road)c.lineTo(x,z);c.strokeStyle='#738c96';c.lineWidth=10;c.stroke()}
- c.fillStyle='#60ffe2';c.font='bold 15px Arial';c.fillText('H',padX-5,padZ+4);c.fillStyle='#5b7280'
+ c.fillStyle='#60ffe2';c.font='bold 15px Arial';c.fillText('H',heli.position.x-5,heli.position.z+4);c.fillStyle='#5b7280'
  for(let z of [252,490])c.fillRect(-195,z-5,97,10);for(let x of [-101,-50,0])c.fillRect(x-4,-110,8,220)
  for(let z of [-102,-40,21,101])c.fillRect(-106,z-4,114,8)
  c.fillRect(-105,-445,8,340);c.fillRect(-105,-449,110,9)
@@ -1123,6 +1181,7 @@ function tick(now){
  ambience(abs(a)+abs(f)>.14,fast)
  if(job)mission(dt,flying?heli.position:here())
  if(!active||code.length){if(volume)volume.gain.value=0;return}
+ processReports()
  if(flying||falling){wave.visible=pulse.visible=bolt.visible=false;ray.visible=pop.visible=false}
  if(falling)return drop(dt,a,f)
  if(flying)return airTick(dt,a,f,fast,brake)
@@ -1132,7 +1191,7 @@ function tick(now){
  v=clamp(v+f*dt*(f*v<0?18:10),-8,10+.17*integrity);v=Math.sign(v)*max(0,abs(v)-dt*(brake?32:f?.35:5))
  heading+=a*clamp(v*.27,-1.75,1.75)*dt;car.rotation.y=-heading
  let x=p.x+sin(heading)*v*dt,z=p.z-cos(heading)*v*dt
- if(!blocked(x,z,2.3)&&hypot(x-padX,z-padZ)>5&&![...traffic,...patrol].some(c=>c.o.visible&&hypot(x-c.o.position.x,z-c.o.position.z)<min(3.25,gap(p,c.o.position))))p.set(x,0,z);else{dent(abs(v));v*=-.2}
+ if(!blocked(x,z,2.3)&&!nearVehicle(x,z,1.18)&&hypot(x-heli.position.x,z-heli.position.z)>5&&![...traffic,...patrol].some(c=>c.o.visible&&hypot(x-c.o.position.x,z-c.o.position.z)<min(3.25,gap(p,c.o.position))))p.set(x,0,z);else{dent(abs(v));v*=-.2}
  if(atShop()&&abs(v)<.8&&integrity<100){integrity=min(100,integrity+dt*28);tell('Garage  /  Repairing',.3)}
  tires.forEach(m=>m.rotation.z+=v*dt/.375)
  if(!pointer&&!axis(2))angle+=delta(heading-angle)*min(1,dt*5)
@@ -1141,7 +1200,7 @@ function tick(now){
  checkpoint()}}
  }else{
  let speed=fast?6.9:3.7,m=max(1,hypot(a,f)),dx=(a*cos(angle)+f*sin(angle))*dt*speed/m,dz=(a*sin(angle)-f*cos(angle))*dt*speed/m
- function can(x,z){let u=x-car.position.x,w=z-car.position.z;return hypot(x-padX,z-padZ)>2.3&&!blocked(x,z,.3)&&(abs(u*cos(heading)+w*sin(heading))>1.33||abs(w*cos(heading)-u*sin(heading))>2.64)}
+ function can(x,z){let u=x-car.position.x,w=z-car.position.z;return !nearVehicle(x,z)&&hypot(x-heli.position.x,z-heli.position.z)>2.3&&!blocked(x,z,.3)&&(abs(u*cos(heading)+w*sin(heading))>1.33||abs(w*cos(heading)-u*sin(heading))>2.64)}
  if(can(p.x+dx,p.z))p.x+=dx;if(can(p.x,p.z+dz))p.z+=dz
  vy-=dt*13;p.y=max(0,p.y+vy*dt)
  let walk=min(1,hypot(a,f));if(walk>.04)player.rotation.y+=delta(Math.atan2(dx,dz)-player.rotation.y)*min(1,dt*14)
@@ -1154,8 +1213,26 @@ function tick(now){
  car.rotation.z=max(0,crashAt-time)*.055*sin(time*33)
  smoke.forEach((m,i)=>{m.visible=integrity<65;let t=(time*.8+i/7)%1;m.position.set(.3*sin(i),1+t*2,-1.5+t);m.scale.setScalar((.13+t*.4)*(100-integrity)/85);m.material.opacity=(1-t)*.64})
  if(!drive&&(time<flashAt||pulse.visible)){
- let b=rig.getObjectByName("mixamorigRightArm")
- if(b){let dir=new T.Vector3(0,-.14,1).normalize().applyQuaternion(player.getWorldQuaternion(new T.Quaternion())).applyQuaternion(b.parent.getWorldQuaternion(new T.Quaternion()).invert());let axis=b.children[0].position.clone().normalize().applyQuaternion(b.quaternion);b.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(axis,dir))}
+ const swing=Math.sin(pi*clamp((time-lastSwing)/.24,0,1))
+ for(let side of ['Right','Left']){
+ let arm=rig.getObjectByName('mixamorig'+side+'Arm'),hand=rig.getObjectByName('mixamorig'+side+'Hand')
+ if(!arm||!hand)continue
+ let right=side==='Right',strike=right===(combo%2===0)
+ if(pulse.visible&&!right)continue
+ let stretch=pulse.visible?1:strike?swing:0
+ for(let bone of [arm,arm.children[0]]){
+ let axis=bone.children[0].position.clone().normalize().applyQuaternion(bone.quaternion)
+ let dir=new T.Vector3((right?1:-1)*(combo>=2&&!gear?.36:.1),bone===arm?-.7*(1-stretch)-.13:1.2*(1-stretch),.55+.45*stretch).normalize()
+ dir.applyQuaternion(player.getWorldQuaternion(new T.Quaternion())).applyQuaternion(bone.parent.getWorldQuaternion(new T.Quaternion()).invert())
+ bone.quaternion.premultiply(new T.Quaternion().setFromUnitVectors(axis,dir))
+ }
+ if(pulse.visible&&right){
+ pulse.position.copy(player.worldToLocal(hand.getWorldPosition(new T.Vector3())))
+ pulse.position.y+=.085;pulse.position.z+=.12
+ bolt.position.copy(pulse.position);bolt.position.z+=.35
+ wave.position.x=pulse.position.x;wave.position.y=pulse.position.y
+ }
+ }
  }
  door.position.y+=((hypot(p.x+82,p.z-59)<10?5:1.64)-door.position.y)*min(1,dt*6)
  car.position.y=car.position.x< -57&&car.position.x> -93&&car.position.z>28&&car.position.z<95?.14:0;player.position.y=max(player.position.y,player.position.x< -57&&player.position.x> -93&&player.position.z>28&&player.position.z<95?.14:0);
@@ -1169,7 +1246,7 @@ function tick(now){
  if(now-lastHud>70){
  lastHud=now;map(p)
  let near=!drive&&p.distanceTo(car.position)<3.8
- $('#info').innerHTML='<b>'+ (mode?'RIVER RUN   /   '+(gate+1)+' of 8':'FREE ROAM')+'</b><br>'+(mode?'Checkpoint · '+Math.round(hypot(p.x-route[gate][0],p.z-route[gate][1]))+' m':p.z>555?'South Works':p.x<-120&&p.z<150?(gap(p,heli.position)<40?'Blue Water Airfield':'West Loop'):p.x<-120?(p.z>408?'County Jail':'River Medical'):p.z<-391?'Lighthouse Beach':p.z<-110?'Edison Parkway':p.z>408?'Military Street':p.z>=336?'Black River':p.z>252?'Huron Avenue':p.z>111?'Pine Grove Park':p.x<-55&&p.z>27?'Poplar':p.x< -22?'West district':'Edison Parkway')
+ $('#info').innerHTML='<b>'+ (mode?'RIVER RUN   /   '+(gate+1)+' of 8':'FREE ROAM')+'</b><br>'+(mode?'Checkpoint · '+Math.round(hypot(p.x-route[gate][0],p.z-route[gate][1]))+' m':p.x< -288?'Scott Street district':p.z>555?'South Works':p.x<-120&&p.z<150?(gap(p,heli.position)<40?'Blue Water Airfield':'West Loop'):p.x<-120?(p.z>408?'County Jail':'River Medical'):p.z<-391?'Lighthouse Beach':p.z<-110?'Edison Parkway':p.z>408?'Military Street':p.z>=336?'Black River':p.z>252?'Huron Avenue':p.z>111?'Pine Grove Park':p.x<-55&&p.z>27?'Poplar':p.x< -22?'West district':'Edison Parkway')
  $('#score').innerHTML='<b>'+(drive?Math.round(abs(v)*2.237)+' MPH · '+Math.round(integrity)+'%':'CLEPTO')+'</b><br>'+(mode?elapsed.toFixed(1)+' s':best?'Best '+best.toFixed(1)+' s':'Port Huron')
  $('#swap').hidden=!!alertLevel||!atShop()||abs(v)>=.8
  if(tour>=0)$('#info').innerHTML='<b>COAST RUN  /  '+(tour+1)+' of '+stops.length+'</b><br>'+elapsed.toFixed(1)+' s'
@@ -1178,7 +1255,7 @@ function tick(now){
  let free=!mode&&tour<0
  $('#fight').hidden=!free||drive
  $('#vitals').hidden=!free
- $('#vitals').innerHTML='<b>$'+bank+'</b>　'+life+' HP　'+kit[gear]+' <strong>'+ '★'.repeat(alertLevel)+'</strong>'
+ $('#vitals').innerHTML='<b>$'+bank+'</b>　'+life+' HP　'+kit[gear]+' <strong>'+ (reportDue?'Call '+Math.ceil(reportDue-time)+'s':'★'.repeat(alertLevel))+'</strong>'
  $('#cross').hidden=!free||drive||!gear
  $('#cross').style.transform='translate(-50%,-50%) scale('+(time<confirmAt?1.48:1)+')';$('#cross').style.color=targetNPC()?'#ff5268':'#fff'
  $('#fire').textContent=gear?'Fire':'Punch'

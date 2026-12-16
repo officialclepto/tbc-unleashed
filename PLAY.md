@@ -1,4 +1,4 @@
-# Twin Bridge City Unleashed • Lost Frequency 12
+# Twin Bridge City Unleashed • West Side 13
 
 Download the main ZIP, extract it fully, then open index.html in Chrome. Keep all game files together. The map compresses Port Huron into a playable route. The buildings are artistic approximations.
 
@@ -12,7 +12,7 @@ Download the main ZIP, extract it fully, then open index.html in Chrome. Keep al
 
 ## Other modes
 
-- Choose Skyline. Push the left pad up or hold W. Steer left and right with A/D. Keep the starting altitude of 60 m and follow the arrow through seven turquoise gates for $400. Shift climbs and Space descends. E bails out. H returns to Poplar. This mode starts airborne and has a 49 m safety floor.
+- Choose Skyline. Push the left pad up or hold W. Steer left and right with A/D. Keep the starting altitude of 60 m and follow the arrow through seven turquoise gates for $400. Shift climbs and Space descends. E bails out. H returns to Poplar. Hold Descend over clear land to touch down. Airfield is the easiest place to practice.
 - Open Pause and choose Quick travel. Visit County Jail and River Medical, then head to Lighthouse Beach. E enters or leaves a stopped car. Drag the view, V changes camera. Use H for home when travel is unlocked.
 - Pick Night Shift to meet the street crowd. The gear panel, gold shop markers and wanted stars belong to the arcade simulation. Getting busted returns you to jail and losing all health sends you to medical. Both cost up to $50. The uniformed officers at landmarks play an idle clip. Patrol officers exit their cruisers for a foot pursuit.
 - Tap Clear to cycle rain and snow. Tap Sunset for twilight. Use Light graphics first on phones. Snow changes ground color and rain changes road gloss. There is no physical snow accumulation or full reflection system.
@@ -51,3 +51,11 @@ Prioritize a rigged civilian with idle, walk and run on one skeleton, then a sto
 ## Street Life 11
 
 Enter Night Shift and walk along Huron Avenue to compare pedestrians, shop details and passing cars. Switch to first person using View or V to see the new characters up close. Try Free Roam for the Poplar walkers and Quick Travel for River Medical. Start with Light on mobile. Check the downtown frame rate and whether vehicles resume after you move out of their lane.
+
+## West Side 13
+
+Pause → Quick travel → Scott Street. Explore the compressed residential grid, then try Story & jobs → Porch tapes. The roads use approximate positions sampled from the Edison study. The homes are fictional.
+
+Quick travel to Blue Water Airfield. Tap Fly and hold Descend over the pad until Clepto steps out. Walk back to board. In a browser use E and hold Space. Clear ground is required. The open-land check covers map boundaries, buildings and cars. Trees and poles may still clip. Reset or travel returns the aircraft to base.
+
+During free roam check civilian turns and car bumpers. Try a four-beat alternating combo on foot. Compare the hand attachment in both camera views. Ordinary incidents use an officer sight check or a delayed civilian call. Scripted heists and stores have their own alarms. Identification is simplified. There is no persistent suspect description.
